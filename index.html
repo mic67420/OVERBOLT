@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.59</title>
+<title>OVERBOLT | NO BS v3.60</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -881,7 +881,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.59</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.60</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -3927,7 +3927,14 @@ function renderSynth(){
 function padOn(){ return !state || !state.settings || state.settings.customPad !== false; }
 function numAttrs(mode){ return padOn() ? 'type="text" inputmode="none" readonly' : 'type="number" inputmode="'+mode+'"'; }
 function kpCls(){ return padOn() ? " kp-in" : ""; }
-var kpad = null, kpEl = null, kpFresh = false, kpRepeat = null;
+var kpad = null, kpEl = null, kpFresh = false, kpRepeat = null, kpSwallowUntil = 0, kpSwallowRect = null;
+// Après la coche ✓ la bulle se ferme dès le contact ; sans ce garde-fou, le clic synthétisé par le téléphone
+// tombait sur le bouton situé SOUS la bulle (ex. « + » = ajout d'une série fantôme, « − », ✕, validation...).
+window.addEventListener("click", function(e){
+  if(Date.now() < kpSwallowUntil && kpSwallowRect && e.clientX >= kpSwallowRect.left && e.clientX <= kpSwallowRect.right && e.clientY >= kpSwallowRect.top && e.clientY <= kpSwallowRect.bottom){
+    e.preventDefault(); e.stopImmediatePropagation(); // seulement à l'emplacement de la bulle : un toucher rapide sur un autre champ reste pris en compte
+  }
+}, true);
 function kpBuild(){
   if(kpad) return;
   kpad = document.createElement("div");
@@ -3939,6 +3946,7 @@ function kpBuild(){
   kpad.addEventListener("pointerdown", function(e){
     var b = e.target.closest(".kp-key");
     e.preventDefault();
+    kpSwallowUntil = Date.now() + 1500; kpSwallowRect = kpad.getBoundingClientRect(); // le "clic" qui suit un toucher sur la bulle ne doit JAMAIS atteindre ce qui est dessous
     if(!b) return;
     var k = b.getAttribute("data-k");
     kpPress(k);
@@ -3947,7 +3955,7 @@ function kpBuild(){
       kpRepeat = setTimeout(function rep(){ kpPress("⌫"); kpRepeat = setTimeout(rep, 70); }, 380);
     }
   });
-  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){ kpad.addEventListener(ev, function(){ clearTimeout(kpRepeat); }); });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){ kpad.addEventListener(ev, function(){ clearTimeout(kpRepeat); if(ev === "pointerup") kpSwallowUntil = Date.now() + 300; }); });
   kpad.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 }
 function kpPlace(){
@@ -4290,8 +4298,13 @@ document.addEventListener("click", function(e){
       var rowEntry = getWeekRow(week, addExoId);
       if(rowEntry){
         var s = defaultSerie();
-        // la série 1 définit toujours les répétitions des séries suivantes
-        if(rowEntry.series.length > 0) s.reps = rowEntry.series[0].reps;
+        // la série 1 définit toujours les répétitions des séries suivantes, et le repos des séries intermédiaires
+        if(rowEntry.series.length > 0){
+          s.reps = rowEntry.series[0].reps;
+          s.rest = rowEntry.series[0].rest;
+          var prevLast = rowEntry.series[rowEntry.series.length - 1];
+          if(prevLast !== rowEntry.series[0] && prevLast.restAuto !== false) prevLast.rest = rowEntry.series[0].rest; // devient une série intermédiaire
+        }
         rowEntry.series.push(s);
       }
     });
