@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.61</title>
+<title>OVERBOLT | NO BS v3.62</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -881,7 +881,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.61</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.62</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -2996,6 +2996,17 @@ function isUsDateFormat(){
 function defaultExercise(name, id){
   return { id: id, name: name || t("default_exo_name"), photo: null, detail1: null, detail2: null, restBetweenExercises: 120 };
 }
+// Repos de la dernière série (= avant l'exercice suivant) : il suit la série 1 comme toutes les autres séries,
+// tant que l'utilisateur ne lui a pas donné une valeur différente (restBetweenAuto === false : valeur conservée).
+// Exercices existants sans indicateur : "manuel" seulement si la valeur est différente du défaut (120 s) ET de la série 1.
+function restBetweenIsAuto(exo, firstRest){
+  if(exo.restBetweenAuto === undefined) exo.restBetweenAuto = (exo.restBetweenExercises === 120 || exo.restBetweenExercises === firstRest);
+  return exo.restBetweenAuto !== false;
+}
+function lastWeekFirstRest(day, exoId){
+  var w = day.weeks[day.weeks.length - 1], r = w ? getWeekRow(w, exoId) : null;
+  return (r && r.series.length) ? r.series[0].rest : undefined;
+}
 function defaultSerie(){
   return { charge:"", reps:"", rest:60, validated:false, chargeAuto:true, repsAuto:true, restAuto:true };
 }
@@ -4030,6 +4041,8 @@ document.addEventListener("input", function(e){
   } else if(role === "exo-rest"){
     var ei2 = +t.getAttribute("data-exo");
     data.exercises[ei2].restBetweenExercises = clampInt(t.value, 0, 3600);
+    // valeur différente de la série 1 = choix manuel conservé ; identique = elle continue de suivre la série 1
+    data.exercises[ei2].restBetweenAuto = (data.exercises[ei2].restBetweenExercises === lastWeekFirstRest(data, data.exercises[ei2].id));
     saveStateDebounced();
   } else if(role === "charge" || role === "reps"){
     var w = +t.getAttribute("data-week"), exoId = t.getAttribute("data-exoid"), s = +t.getAttribute("data-serie");
@@ -4080,6 +4093,7 @@ document.addEventListener("input", function(e){
     var rowEntry2 = getWeekRow(data.weeks[w2], exoId2);
     if(!rowEntry2){ return; }
     var row2 = rowEntry2.series;
+    var prevRest2 = row2[s2].rest;
     row2[s2].rest = clampInt(t.value, 0, 3600);
     row2[s2].restAuto = false;
     if(s2 === 0){
@@ -4090,6 +4104,13 @@ document.addEventListener("input", function(e){
         row2[k2].restAuto = true;
         var el2 = document.querySelector('input[data-role="serie-rest"][data-week="'+w2+'"][data-exoid="'+exoId2+'"][data-serie="'+k2+'"]');
         if(el2) el2.value = row2[s2].rest;
+      }
+      // ... et celui de la dernière série (repos avant l'exercice suivant), sauf s'il a une valeur différente choisie à la main
+      var exoObj2 = data.exercises.filter(function(e){ return e.id === exoId2; })[0];
+      if(exoObj2 && row2.length > 1 && restBetweenIsAuto(exoObj2, prevRest2)){
+        exoObj2.restBetweenExercises = row2[s2].rest;
+        var exoIdx2 = data.exercises.indexOf(exoObj2);
+        document.querySelectorAll('input[data-role="exo-rest"][data-exo="'+exoIdx2+'"]').forEach(function(el3){ el3.value = row2[s2].rest; });
       }
     }
     saveStateDebounced();
@@ -4972,7 +4993,7 @@ function applyExerciseReplace(exoR, newName, pickedSource){
       return { charge: lift ? String(bestCharge) : x.charge, reps: lift ? bestReps : x.reps, rest: x.rest };
     });
     ["photo","detail1","detail2"].forEach(function(k){ if(primary.exo[k]) newExo[k] = primary.exo[k]; }); // copies
-    if(primary.exo.restBetweenExercises !== undefined) newExo.restBetweenExercises = primary.exo.restBetweenExercises;
+    if(primary.exo.restBetweenExercises !== undefined){ newExo.restBetweenExercises = primary.exo.restBetweenExercises; if(primary.exo.restBetweenAuto !== undefined) newExo.restBetweenAuto = primary.exo.restBetweenAuto; }
   }
 
   // l'ancien exercice est archivé, intact ; le nouveau prend sa place
