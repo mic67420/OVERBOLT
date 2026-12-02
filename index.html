@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.62</title>
+<title>OVERBOLT | NO BS v3.63</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -881,7 +881,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.62</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.63</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -3048,24 +3048,12 @@ function buildBestPerfSnapshot(){
 function defaultWeek(n, exerciseIds, startDate, prevWeek, day, bestSnapshot){
   var rows = (exerciseIds||[]).map(function(id){
     var prevRow = prevWeek ? getWeekRow(prevWeek, id) : null;
-    var series = prevRow ? prevRow.series.map(cloneSerieFrom) : defaultRow();
-    // Reprise du meilleur poids/reps effectué la semaine précédente, toutes
-    // séances confondues pour ce même exercice (même s'il a été fait ailleurs).
-    if(day && bestSnapshot){
-      var exo = (day.exercises || []).filter(function(e){ return e.id === id; })[0];
-      var name = exo ? (exo.name || "").trim().toLowerCase() : "";
-      var best = name ? bestSnapshot[name] : null;
-      if(best){
-        var bestCharge = parseFloat(best.charge);
-        series.forEach(function(s){
-          var ownCharge = parseFloat(s.charge);
-          if(!isNaN(bestCharge) && (isNaN(ownCharge) || bestCharge > ownCharge)){
-            s.charge = best.charge;
-            s.reps = best.reps;
-          }
-        });
-      }
-    }
+    // Nouvelle semaine = COPIE EXACTE de la précédente : même nombre de séries, mêmes charges, répétitions et repos
+    // série par série (rien n'est remonté ni lissé), seules les coches de validation repartent à zéro.
+    var series = prevRow ? prevRow.series.map(function(x){
+      return { charge:x.charge, reps:x.reps, rest:x.rest, validated:false,
+               chargeAuto:x.chargeAuto !== false, repsAuto:x.repsAuto !== false, restAuto:x.restAuto !== false };
+    }) : defaultRow();
     return { exerciseId:id, series: series };
   });
   return { label:"Semaine "+n, rows:rows, startDate: startDate || todayISODate(), locked:false, session:{startAt:null, endAt:null, lastActivityAt:null} };
