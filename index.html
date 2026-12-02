@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.60</title>
+<title>OVERBOLT | NO BS v3.61</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -881,7 +881,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.60</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.61</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -4083,12 +4083,13 @@ document.addEventListener("input", function(e){
     row2[s2].rest = clampInt(t.value, 0, 3600);
     row2[s2].restAuto = false;
     if(s2 === 0){
+      // Le repos de la série 1 définit TOUJOURS celui des séries intermédiaires (comme les répétitions) :
+      // plus d'exception pour une série dont le repos aurait été modifié à la main auparavant.
       for(var k2=1;k2<row2.length-1;k2++){
-        if(row2[k2].restAuto !== false){
-          row2[k2].rest = row2[s2].rest;
-          var el2 = document.querySelector('input[data-role="serie-rest"][data-week="'+w2+'"][data-exoid="'+exoId2+'"][data-serie="'+k2+'"]');
-          if(el2) el2.value = row2[s2].rest;
-        }
+        row2[k2].rest = row2[s2].rest;
+        row2[k2].restAuto = true;
+        var el2 = document.querySelector('input[data-role="serie-rest"][data-week="'+w2+'"][data-exoid="'+exoId2+'"][data-serie="'+k2+'"]');
+        if(el2) el2.value = row2[s2].rest;
       }
     }
     saveStateDebounced();
