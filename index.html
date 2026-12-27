@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.69</title>
+<title>OVERBOLT | NO BS v3.70</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -908,7 +908,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.69</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.70</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -3074,12 +3074,13 @@ function cloneSerieFrom(s){
 // la plus élevée parmi toutes les séances (charge la plus lourde, puis volume charge × reps le plus grand) :
 // série par série (nombre de séries, charges, répétitions, repos). Figé AVANT toute création de semaine.
 function rowScore(series){
-  var max = -1, vol = 0;
+  // volume MOYEN par série : ne favorise pas la séance qui a le plus de séries
+  var max = -1, vol = 0, n = 0;
   (series || []).forEach(function(x){
     var c = parseFloat(x.charge), r = parseFloat(x.reps);
-    if(!isNaN(c)){ if(c > max) max = c; vol += c * (isNaN(r) ? 0 : r); }
+    if(!isNaN(c)){ n++; if(c > max) max = c; vol += c * (isNaN(r) ? 0 : r); }
   });
-  return {max:max, vol:vol};
+  return {max:max, vol:(n ? vol / n : 0)};
 }
 function scoreBeats(a, b){ return a.max > b.max || (a.max === b.max && a.vol > b.vol); }
 function buildBestPerfSnapshot(){
@@ -3106,6 +3107,18 @@ function buildBestPerfSnapshot(){
 // pour cet exercice (aucune série cochée) reprend toujours les valeurs les plus élevées faites ailleurs,
 // même si elles ont été faites APRÈS la création de la semaine (ex. 14 kg fait en séance 1 le lundi,
 // la séance 4 du vendredi doit afficher 14 kg). Ne fait que monter : jamais de baisse automatique.
+// Reprend les charges et répétitions de la meilleure ligne, série par série (1re avec 1re, 2e avec 2e…),
+// mais CHAQUE SÉANCE GARDE son nombre de séries, ses repos et ses réglages : si la meilleure ligne a moins de séries,
+// les séries en trop gardent leurs propres valeurs ; si elle en a plus, les séries en trop ne sont pas reprises.
+function applyBestValues(own, best){
+  return own.map(function(x, i){
+    var b = i < best.length ? best[i] : null;
+    return { charge: b ? b.charge : x.charge, reps: b ? b.reps : x.reps, rest:x.rest, validated:false,
+             chargeAuto: b ? b.chargeAuto !== false : x.chargeAuto !== false,
+             repsAuto: b ? b.repsAuto !== false : x.repsAuto !== false,
+             restAuto: x.restAuto !== false };
+  });
+}
 function syncBestAcrossDays(){
   var snap = buildBestPerfSnapshot(), changed = false;
   state.dayOrder.forEach(function(d){
@@ -3120,7 +3133,9 @@ function syncBestAcrossDays(){
       if(!row || !row.series || !row.series.length) return;
       if(row.series.some(function(x){ return x.validated; })) return; // exercice déjà commencé : on n'y touche pas
       if(!scoreBeats(best.score, rowScore(row.series))) return;
-      row.series = best.series.map(function(x){ return {charge:x.charge, reps:x.reps, rest:x.rest, chargeAuto:x.chargeAuto, repsAuto:x.repsAuto, restAuto:x.restAuto, validated:false}; });
+      var upd = applyBestValues(row.series, best.series);
+      if(upd.every(function(x, i){ return String(x.charge) === String(row.series[i].charge) && String(x.reps) === String(row.series[i].reps); })) return; // déjà identique
+      row.series = upd;
       changed = true;
     });
   });
@@ -3132,11 +3147,13 @@ function defaultWeek(n, exerciseIds, startDate, prevWeek, day, bestSnapshot){
     var source = prevRow ? prevRow.series : null;
     // Même exercice dans plusieurs séances : on reprend TOUJOURS les valeurs de la semaine la plus élevée
     // (si la plus élevée est celle de cette séance, c'est une copie exacte de sa semaine précédente).
+    // Le nombre de séries et les repos de CETTE séance sont toujours conservés (voir applyBestValues).
     if(day && bestSnapshot){
       var exo = (day.exercises || []).filter(function(e){ return e.id === id; })[0];
       var name = exo ? (exo.name || "").trim().toLowerCase() : "";
       var best = name ? bestSnapshot[name] : null;
-      if(best && (!source || scoreBeats(best.score, rowScore(source)))) source = best.series;
+      if(best && !source) source = best.series;
+      else if(best && scoreBeats(best.score, rowScore(source))) source = applyBestValues(source, best.series);
     }
     // sinon : copie exacte de la semaine précédente (nombre de séries, charges, reps, repos), seules les coches repartent à zéro
     var series = source ? source.map(function(x){
