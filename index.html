@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.64</title>
+<title>OVERBOLT | NO BS v3.65</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -296,7 +296,31 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
   box-shadow:0 0 calc(var(--halo-mult) * 4px) var(--serie-soft);
 }
 .exo-band .eb-del:active{transform:scale(.9);}
-.exo-band .eb-right{display:flex;flex-direction:column;gap:3px;justify-self:center;}
+.exo-band .eb-right{display:flex;flex-direction:row;align-items:center;gap:5px;justify-self:center;}
+.exo-band .eb-col{display:flex;flex-direction:column;gap:3px;}
+.exo-band .eb-chart{
+  flex:0 0 auto;width:30px;height:51px;border-radius:6px;padding:0;
+  border:1px solid var(--ink-base);background:var(--serie-soft);color:var(--ink-base);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 calc(var(--halo-mult) * 4px) var(--serie-soft);
+}
+.exo-band .eb-chart:active{transform:scale(.9);}
+.exo-band .eb-chart svg{width:22px;height:22px;display:block;}
+/* graphique d'évolution des charges */
+#chartModal .pm-panel{max-width:420px;}
+.ch-box{border:1px solid var(--ink-base);border-radius:12px;background:var(--bg-0);color:var(--ink-base);padding:10px 8px 8px;}
+.ch-box svg{width:100%;height:auto;display:block;touch-action:manipulation;}
+.ch-grid{stroke:var(--ink-base);stroke-opacity:.18;stroke-width:1;}
+.ch-axis{stroke:var(--ink-base);stroke-width:1;}
+.ch-txt{fill:var(--ink-base);font-family:var(--font-body);font-size:10px;}
+.ch-line{fill:none;stroke:var(--neon);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 calc(var(--halo-mult) * 2px) var(--neon));}
+.ch-pt{fill:var(--neon);stroke:var(--ink-base);stroke-width:1;}
+.ch-pt.ch-plan{fill:var(--bg-0);}
+.ch-pt.ch-sel{stroke-width:2.5;r:7;}
+.ch-hit{fill:transparent;cursor:pointer;}
+.ch-info{margin-top:8px;font-size:.8rem;line-height:1.4;text-align:center;color:var(--ink-base);min-height:2.8em;}
+.ch-info b{font-family:var(--font-display);}
+.ch-sum{margin-top:6px;font-size:.74rem;opacity:.85;text-align:center;color:var(--ink-base);}
 .exo-band .eb-reset{
   flex:0 0 auto;width:26px;height:24px;border-radius:6px;padding:0;
   border:1px solid var(--ink-base);background:var(--serie-soft);
@@ -881,7 +905,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.64</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.65</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -1108,6 +1132,15 @@ html.licensed #licenseGate{ display:none !important; }
     <button class="add-exo-btn" id="epmNewBtn" data-i18n="exo_picker_new" style="margin-bottom:14px;">＋ Nouvel exercice vierge</button>
     <div class="pm-title" data-i18n="exo_picker_or" style="font-size:.72rem;opacity:.7;margin-bottom:8px;">— ou reprendre un exercice existant —</div>
     <div class="epm-list" id="epmList"></div>
+  </div>
+</div>
+
+<div class="photo-modal" id="chartModal">
+  <button class="pm-close" id="chartClose">✕</button>
+  <div class="pm-panel">
+    <div class="pm-title" id="chartTitle"></div>
+    <div class="ch-box"><div id="chartSvgWrap"></div><div class="ch-info" id="chartInfo"></div></div>
+    <div class="ch-sum" id="chartSum"></div>
   </div>
 </div>
 
@@ -1670,6 +1703,7 @@ var TRANSLATIONS = {
     settings_language:"Langue",
     settings_warmup_min:"Temps d'échauffement (minutes)",
     settings_weeks:"Gestion des semaines", weeks_auto:"🔄 Automatique", weeks_manual:"✋ Manuel",
+    chart_btn_title:"Voir l'évolution des charges", chart_title:"Évolution : {0}", chart_none:"Aucune charge saisie pour cet exercice.", chart_legend:"● validée  ○ non validée",
     add_next_week_btn:"＋ Ajouter la semaine suivante", next_week_exists:"La semaine suivante est déjà ajoutée.", confirm_add_week_early:"Ajouter la semaine du {0} à toutes les séances ? Les coches repartent à zéro.",
     settings_pad:"Clavier des chiffres", pad_on:"🔢 OVERBOLT", pad_off:"📱 Téléphone",
     add_week_btn:"+ Ajouter une semaine à toutes les séances",
@@ -1745,6 +1779,7 @@ var TRANSLATIONS = {
     settings_language:"Language",
     settings_warmup_min:"Warm-up duration (minutes)",
     settings_weeks:"Week management", weeks_auto:"🔄 Automatic", weeks_manual:"✋ Manual",
+    chart_btn_title:"See weight progress", chart_title:"Progress: {0}", chart_none:"No weight entered for this exercise yet.", chart_legend:"● done  ○ not validated",
     add_next_week_btn:"＋ Add next week", next_week_exists:"Next week has already been added.", confirm_add_week_early:"Add the week of {0} to all workouts? Checkmarks will be reset.",
     settings_pad:"Number keypad", pad_on:"🔢 OVERBOLT", pad_off:"📱 Phone",
     add_week_btn:"+ Add a week to all workouts",
@@ -1818,6 +1853,7 @@ var TRANSLATIONS = {
     settings_language:"Idioma",
     settings_warmup_min:"Duración del calentamiento (minutos)",
     settings_weeks:"Gestión de semanas", weeks_auto:"🔄 Automática", weeks_manual:"✋ Manual",
+    chart_btn_title:"Ver la evolución de las cargas", chart_title:"Evolución: {0}", chart_none:"Aún no hay carga registrada para este ejercicio.", chart_legend:"● validada  ○ sin validar",
     add_next_week_btn:"＋ Añadir la semana siguiente", next_week_exists:"La semana siguiente ya está añadida.", confirm_add_week_early:"¿Añadir la semana del {0} a todos los entrenos? Las marcas se reinician.",
     settings_pad:"Teclado numérico", pad_on:"🔢 OVERBOLT", pad_off:"📱 Teléfono",
     add_week_btn:"+ Añadir una semana a todas las sesiones",
@@ -1888,6 +1924,7 @@ var TRANSLATIONS = {
     settings_language:"Sprache",
     settings_warmup_min:"Aufwärmdauer (Minuten)",
     settings_weeks:"Wochenverwaltung", weeks_auto:"🔄 Automatisch", weeks_manual:"✋ Manuell",
+    chart_btn_title:"Gewichtsverlauf anzeigen", chart_title:"Verlauf: {0}", chart_none:"Noch kein Gewicht für diese Übung eingetragen.", chart_legend:"● erledigt  ○ nicht bestätigt",
     add_next_week_btn:"＋ Nächste Woche hinzufügen", next_week_exists:"Die nächste Woche wurde bereits hinzugefügt.", confirm_add_week_early:"Woche vom {0} zu allen Einheiten hinzufügen? Die Haken werden zurückgesetzt.",
     settings_pad:"Zahlentastatur", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefon",
     add_week_btn:"+ Woche zu allen Einheiten hinzufügen",
@@ -1958,6 +1995,7 @@ var TRANSLATIONS = {
     settings_language:"Lingua",
     settings_warmup_min:"Durata riscaldamento (minuti)",
     settings_weeks:"Gestione settimane", weeks_auto:"🔄 Automatica", weeks_manual:"✋ Manuale",
+    chart_btn_title:"Vedi l'evoluzione dei carichi", chart_title:"Evoluzione: {0}", chart_none:"Nessun carico inserito per questo esercizio.", chart_legend:"● validata  ○ non validata",
     add_next_week_btn:"＋ Aggiungi la settimana successiva", next_week_exists:"La settimana successiva è già stata aggiunta.", confirm_add_week_early:"Aggiungere la settimana del {0} a tutti gli allenamenti? Le spunte ripartono da zero.",
     settings_pad:"Tastierino numerico", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefono",
     add_week_btn:"+ Aggiungi una settimana a tutti gli allenamenti",
@@ -2028,6 +2066,7 @@ var TRANSLATIONS = {
     settings_language:"Язык",
     settings_warmup_min:"Длительность разминки (мин)",
     settings_weeks:"Управление неделями", weeks_auto:"🔄 Автоматически", weeks_manual:"✋ Вручную",
+    chart_btn_title:"Показать динамику весов", chart_title:"Динамика: {0}", chart_none:"Для этого упражнения вес ещё не введён.", chart_legend:"● выполнено  ○ не подтверждено",
     add_next_week_btn:"＋ Добавить следующую неделю", next_week_exists:"Следующая неделя уже добавлена.", confirm_add_week_early:"Добавить неделю с {0} во все тренировки? Отметки будут сброшены.",
     settings_pad:"Цифровая клавиатура", pad_on:"🔢 OVERBOLT", pad_off:"📱 Телефон",
     add_week_btn:"+ Добавить неделю ко всем тренировкам",
@@ -2098,6 +2137,7 @@ var TRANSLATIONS = {
     settings_language:"语言",
     settings_warmup_min:"热身时长（分钟）",
     settings_weeks:"周次管理", weeks_auto:"🔄 自动", weeks_manual:"✋ 手动",
+    chart_btn_title:"查看重量变化", chart_title:"进度：{0}", chart_none:"该动作还没有录入重量。", chart_legend:"● 已完成  ○ 未确认",
     add_next_week_btn:"＋ 添加下一周", next_week_exists:"下一周已添加。", confirm_add_week_early:"将 {0} 起的一周添加到所有训练？勾选将被重置。",
     settings_pad:"数字键盘", pad_on:"🔢 OVERBOLT", pad_off:"📱 手机",
     add_week_btn:"+ 为所有训练添加一周",
@@ -2168,6 +2208,7 @@ var TRANSLATIONS = {
     settings_language:"Idioma",
     settings_warmup_min:"Duração do aquecimento (minutos)",
     settings_weeks:"Gestão de semanas", weeks_auto:"🔄 Automática", weeks_manual:"✋ Manual",
+    chart_btn_title:"Ver a evolução das cargas", chart_title:"Evolução: {0}", chart_none:"Ainda não há carga registada para este exercício.", chart_legend:"● validada  ○ não validada",
     add_next_week_btn:"＋ Adicionar a semana seguinte", next_week_exists:"A semana seguinte já foi adicionada.", confirm_add_week_early:"Adicionar a semana de {0} a todos os treinos? As marcações voltam a zero.",
     settings_pad:"Teclado numérico", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telemóvel",
     add_week_btn:"+ Adicionar uma semana a todos os treinos",
@@ -2238,6 +2279,7 @@ var TRANSLATIONS = {
     settings_language:"言語",
     settings_warmup_min:"ウォームアップ時間（分）",
     settings_weeks:"週の管理", weeks_auto:"🔄 自動", weeks_manual:"✋ 手動",
+    chart_btn_title:"重量の推移を見る", chart_title:"推移：{0}", chart_none:"この種目にはまだ重量が入力されていません。", chart_legend:"● 完了  ○ 未確認",
     add_next_week_btn:"＋ 来週を追加", next_week_exists:"来週はすでに追加されています。", confirm_add_week_early:"{0} の週をすべてのワークアウトに追加しますか？チェックはリセットされます。",
     settings_pad:"数字キーパッド", pad_on:"🔢 OVERBOLT", pad_off:"📱 スマホ",
     add_week_btn:"+ すべてのトレーニングに週を追加",
@@ -2308,6 +2350,7 @@ var TRANSLATIONS = {
     settings_language:"언어",
     settings_warmup_min:"준비운동 시간(분)",
     settings_weeks:"주차 관리", weeks_auto:"🔄 자동", weeks_manual:"✋ 수동",
+    chart_btn_title:"무게 변화 보기", chart_title:"변화: {0}", chart_none:"이 운동에는 아직 입력된 무게가 없습니다.", chart_legend:"● 완료  ○ 미확인",
     add_next_week_btn:"＋ 다음 주 추가", next_week_exists:"다음 주가 이미 추가되었습니다.", confirm_add_week_early:"{0} 주를 모든 운동에 추가할까요? 체크가 초기화됩니다.",
     settings_pad:"숫자 키패드", pad_on:"🔢 OVERBOLT", pad_off:"📱 휴대폰",
     add_week_btn:"+ 모든 운동에 주차 추가",
@@ -2378,6 +2421,7 @@ var TRANSLATIONS = {
     settings_language:"Dil",
     settings_warmup_min:"Isınma süresi (dakika)",
     settings_weeks:"Hafta yönetimi", weeks_auto:"🔄 Otomatik", weeks_manual:"✋ Manuel",
+    chart_btn_title:"Ağırlık gelişimini gör", chart_title:"Gelişim: {0}", chart_none:"Bu egzersiz için henüz ağırlık girilmedi.", chart_legend:"● tamam  ○ onaysız",
     add_next_week_btn:"＋ Gelecek haftayı ekle", next_week_exists:"Gelecek hafta zaten eklendi.", confirm_add_week_early:"{0} haftası tüm antrenmanlara eklensin mi? İşaretler sıfırlanır.",
     settings_pad:"Sayı tuş takımı", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefon",
     add_week_btn:"+ Tüm antrenmanlara bir hafta ekle",
@@ -2448,6 +2492,7 @@ var TRANSLATIONS = {
     settings_language:"Język",
     settings_warmup_min:"Czas rozgrzewki (minuty)",
     settings_weeks:"Zarządzanie tygodniami", weeks_auto:"🔄 Automatyczne", weeks_manual:"✋ Ręczne",
+    chart_btn_title:"Zobacz postęp obciążeń", chart_title:"Postęp: {0}", chart_none:"Brak wpisanego obciążenia dla tego ćwiczenia.", chart_legend:"● wykonana  ○ niezatwierdzona",
     add_next_week_btn:"＋ Dodaj następny tydzień", next_week_exists:"Następny tydzień został już dodany.", confirm_add_week_early:"Dodać tydzień od {0} do wszystkich treningów? Zaznaczenia zostaną wyzerowane.",
     settings_pad:"Klawiatura numeryczna", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefon",
     add_week_btn:"+ Dodaj tydzień do wszystkich treningów",
@@ -2518,6 +2563,7 @@ var TRANSLATIONS = {
     settings_language:"اللغة",
     settings_warmup_min:"مدة الإحماء (بالدقائق)",
     settings_weeks:"إدارة الأسابيع", weeks_auto:"🔄 تلقائي", weeks_manual:"✋ يدوي",
+    chart_btn_title:"عرض تطور الأوزان", chart_title:"التطور: {0}", chart_none:"لم يتم إدخال وزن لهذا التمرين بعد.", chart_legend:"● مُنجزة  ○ غير مؤكدة",
     add_next_week_btn:"＋ إضافة الأسبوع التالي", next_week_exists:"تمت إضافة الأسبوع التالي بالفعل.", confirm_add_week_early:"إضافة أسبوع {0} إلى كل التمارين؟ ستُعاد العلامات إلى الصفر.",
     settings_pad:"لوحة الأرقام", pad_on:"🔢 OVERBOLT", pad_off:"📱 الهاتف",
     add_week_btn:"+ إضافة أسبوع إلى كل الحصص",
@@ -2589,6 +2635,7 @@ var TRANSLATIONS = {
     settings_language:"Language",
     settings_warmup_min:"Warm-up duration (minutes)",
     settings_weeks:"Week management", weeks_auto:"🔄 Automatic", weeks_manual:"✋ Manual",
+    chart_btn_title:"See weight progress", chart_title:"Progress: {0}", chart_none:"No weight entered for this exercise yet.", chart_legend:"● done  ○ not validated",
     add_next_week_btn:"＋ Add next week", next_week_exists:"Next week has already been added.", confirm_add_week_early:"Add the week of {0} to all workouts? Checkmarks will be reset.",
     settings_pad:"Number keypad", pad_on:"🔢 OVERBOLT", pad_off:"📱 Phone",
     add_week_btn:"+ Add a week to all workouts",
@@ -2662,6 +2709,7 @@ var TRANSLATIONS = {
     settings_language:"भाषा",
     settings_warmup_min:"वार्म-अप अवधि (मिनट)",
     settings_weeks:"सप्ताह प्रबंधन", weeks_auto:"🔄 स्वचालित", weeks_manual:"✋ मैन्युअल",
+    chart_btn_title:"वज़न की प्रगति देखें", chart_title:"प्रगति: {0}", chart_none:"इस अभ्यास के लिए अभी कोई वज़न दर्ज नहीं है।", chart_legend:"● पूर्ण  ○ अपुष्ट",
     add_next_week_btn:"＋ अगला सप्ताह जोड़ें", next_week_exists:"अगला सप्ताह पहले ही जोड़ा जा चुका है।", confirm_add_week_early:"{0} वाला सप्ताह सभी सत्रों में जोड़ें? टिक रीसेट हो जाएँगे।",
     settings_pad:"संख्या कीपैड", pad_on:"🔢 OVERBOLT", pad_off:"📱 फ़ोन",
     add_week_btn:"+ सभी वर्कआउट में एक सप्ताह जोड़ें",
@@ -2732,6 +2780,7 @@ var TRANSLATIONS = {
     settings_language:"Bahasa",
     settings_warmup_min:"Durasi pemanasan (menit)",
     settings_weeks:"Pengelolaan minggu", weeks_auto:"🔄 Otomatis", weeks_manual:"✋ Manual",
+    chart_btn_title:"Lihat perkembangan beban", chart_title:"Perkembangan: {0}", chart_none:"Belum ada beban yang dicatat untuk latihan ini.", chart_legend:"● selesai  ○ belum divalidasi",
     add_next_week_btn:"＋ Tambah minggu berikutnya", next_week_exists:"Minggu berikutnya sudah ditambahkan.", confirm_add_week_early:"Tambahkan minggu {0} ke semua latihan? Centang akan direset.",
     settings_pad:"Keypad angka", pad_on:"🔢 OVERBOLT", pad_off:"📱 Ponsel",
     add_week_btn:"+ Tambahkan minggu ke semua sesi",
@@ -3384,6 +3433,7 @@ function formatDate(iso){
 
 /* ================= vue séries : bandeau + bande par exercice ================= */
 var seriesList = document.getElementById("seriesList");
+var CHART_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V4"/><path d="M3 20h18"/><path d="M6 15l4-4 3 3 6-7"/><path d="M15 7h4v4"/></svg>';
 function renderSeriesList(){
   var data = currentData();
   kpClose();
@@ -3412,8 +3462,11 @@ function renderSeriesList(){
               '</div>' +
               '<span class="eb-name" data-role="exo-rename" data-exo="'+ri+'" title="'+t("rename_title")+'"><span class="eb-num">'+(ri+1)+'.</span>'+escapeHtml(exo.name)+'</span>' +
               '<div class="eb-right">' +
-                '<button class="eb-del" data-role="exo-del" data-exo="'+ri+'" title="'+t("delete_exo_title")+'">✕</button>' +
-                '<button class="eb-reset" data-role="exo-reset" data-exo="'+ri+'" title="'+t("reset_exo_title")+'">↺</button>' +
+                '<div class="eb-col">' +
+                  '<button class="eb-del" data-role="exo-del" data-exo="'+ri+'" title="'+t("delete_exo_title")+'">✕</button>' +
+                  '<button class="eb-reset" data-role="exo-reset" data-exo="'+ri+'" title="'+t("reset_exo_title")+'">↺</button>' +
+                '</div>' +
+                '<button class="eb-chart" data-role="exo-chart" data-exo="'+ri+'" title="'+t("chart_btn_title")+'">'+CHART_ICON+'</button>' +
               '</div>' +
             '</div>';
     html += '<div class="exo-series-scroll" data-exoid="'+exo.id+'">';
@@ -4286,6 +4339,10 @@ document.addEventListener("click", function(e){
     return;
   }
 
+  if(role === "exo-chart"){
+    openExoChart(+elT.getAttribute("data-exo"));
+    return;
+  }
   if(role === "exo-reset"){
     var eriReset = +elT.getAttribute("data-exo");
     var exoToReset = data.exercises[eriReset];
@@ -5068,6 +5125,88 @@ function fillArchivedPanel(idx){
   h += '<button class="add-exo-btn" data-role="arch-restore" data-idx="'+idx+'" style="margin-top:8px;">'+t("arch_restore")+'</button>';
   panel.innerHTML = h;
 }
+/* ================= graphique d'évolution des charges d'un exercice ================= */
+var chartModal = document.getElementById("chartModal"), chartPts = [], chartExo = null;
+function chartCollect(exo){
+  var data = currentData(), pts = [];
+  data.weeks.forEach(function(week, wi){
+    var row = getWeekRow(week, exo.id);
+    if(!row || !row.series) return;
+    var charges = [], done = [];
+    row.series.forEach(function(x){
+      var c = parseFloat(String(x.charge).replace(",", "."));
+      if(isNaN(c)) return;
+      charges.push(c);
+      if(x.validated) done.push(c);
+    });
+    if(!charges.length) return;
+    var validated = done.length > 0, vals = validated ? done : charges;
+    pts.push({
+      week:week, wi:wi, validated:validated, v:Math.max.apply(null, vals),
+      detail: row.series.map(function(x){ return (x.charge !== "" ? x.charge : "–")+"×"+(x.reps !== "" ? x.reps : "–")+(x.validated ? " ✓" : ""); }).join(" · ")
+    });
+  });
+  return pts;
+}
+function chartNice(min, max){
+  if(max === min){ min -= 5; max += 5; }
+  var span = max - min, step = Math.pow(10, Math.floor(Math.log10(span / 4)));
+  [1, 2, 2.5, 5, 10].some(function(m){ if(span / (step * m) <= 5){ step = step * m; return true; } return false; });
+  return {min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step, step: step};
+}
+function chartFmt(v){ return String(Math.round(v * 100) / 100); }
+function chartSelect(i){
+  var p = chartPts[i]; if(!p) return;
+  var end = new Date(p.week.startDate); end.setDate(end.getDate() + 6);
+  document.getElementById("chartInfo").innerHTML = '<b>'+t("week_prefix")+' '+isoWeekNumber(p.week.startDate)+' · '+fmtDM(p.week.startDate)+' – '+fmtDM(end)+'</b><br>'+
+    chartFmt(p.v)+' '+t("unit_kg")+' max' + (p.validated ? "" : ' <span style="opacity:.7">(○)</span>') + '<br><span style="opacity:.85">'+escapeHtml(p.detail)+'</span>';
+  document.querySelectorAll("#chartSvgWrap .ch-pt").forEach(function(c){ c.classList.toggle("ch-sel", +c.getAttribute("data-i") === i); });
+}
+function openExoChart(ei){
+  var data = currentData(), exo = data.exercises[ei];
+  if(!exo) return;
+  chartExo = exo; chartPts = chartCollect(exo);
+  document.getElementById("chartTitle").textContent = tf("chart_title", exo.name);
+  var wrap = document.getElementById("chartSvgWrap"), info = document.getElementById("chartInfo"), sum = document.getElementById("chartSum");
+  if(!chartPts.length){
+    wrap.innerHTML = ""; info.textContent = t("chart_none"); sum.textContent = "";
+  } else {
+    var W = 340, H = 240, L = 38, R = 16, T = 28, B = 34;
+    var vals = chartPts.map(function(p){ return p.v; });
+    var sc = chartNice(Math.min.apply(null, vals), Math.max.apply(null, vals));
+    var n = chartPts.length, iw = W - L - R, ih = H - T - B;
+    function X(i){ return L + (n === 1 ? iw / 2 : iw * i / (n - 1)); }
+    function Y(v){ return T + ih - ih * (v - sc.min) / (sc.max - sc.min); }
+    var g = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+    for(var y = sc.min; y <= sc.max + 1e-9; y += sc.step){
+      g += '<line class="ch-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(y)+'" y2="'+Y(y)+'"/><text class="ch-txt" x="'+(L-5)+'" y="'+(Y(y)+3)+'" text-anchor="end">'+chartFmt(y)+'</text>';
+    }
+    g += '<text class="ch-txt" x="4" y="9">'+t("unit_kg")+'</text>';
+    g += '<line class="ch-axis" x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(H-B)+'"/><line class="ch-axis" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>';
+    var every = Math.ceil(n / 8);
+    chartPts.forEach(function(p, i){
+      if(i % every === 0 || i === n - 1) g += '<text class="ch-txt" x="'+X(i)+'" y="'+(H-B+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(p.week.startDate)+'</text>';
+    });
+    if(n > 1) g += '<polyline class="ch-line" points="'+chartPts.map(function(p, i){ return X(i)+","+Y(p.v); }).join(" ")+'"/>';
+    var bestI = 0; chartPts.forEach(function(p, i){ if(p.v > chartPts[bestI].v) bestI = i; });
+    chartPts.forEach(function(p, i){
+      g += '<circle class="ch-pt'+(p.validated ? "" : " ch-plan")+'" data-i="'+i+'" cx="'+X(i)+'" cy="'+Y(p.v)+'" r="5"/>';
+    });
+    if(n > 1) g += '<text x="'+X(bestI)+'" y="'+(Y(chartPts[bestI].v)-9)+'" text-anchor="middle" font-size="12">🏆</text>';
+    chartPts.forEach(function(p, i){ g += '<circle class="ch-hit" data-i="'+i+'" cx="'+X(i)+'" cy="'+Y(p.v)+'" r="15"/>'; });
+    wrap.innerHTML = g + '</svg>';
+    chartSelect(n - 1);
+    var first = chartPts[0].v, last = chartPts[n - 1].v, d = last - first;
+    sum.textContent = n > 1 ? (chartFmt(first)+' → '+chartFmt(last)+' '+t("unit_kg")+' ('+(d > 0 ? "+" : "")+chartFmt(d)+')   ·   '+t("chart_legend")) : t("chart_legend");
+  }
+  chartModal.classList.add("open");
+}
+document.getElementById("chartSvgWrap").addEventListener("click", function(e){
+  var c = e.target.closest("[data-i]"); if(c) chartSelect(+c.getAttribute("data-i"));
+});
+document.getElementById("chartClose").addEventListener("click", function(){ chartModal.classList.remove("open"); markModalClosed(); });
+chartModal.addEventListener("click", function(e){ if(e.target === chartModal){ chartModal.classList.remove("open"); markModalClosed(); } });
+
 document.getElementById("epmClose").addEventListener("click", function(){ exoPickerModal.classList.remove("open"); markModalClosed(); });
 exoPickerModal.addEventListener("click", function(e){ if(e.target === exoPickerModal){ exoPickerModal.classList.remove("open"); markModalClosed(); } });
 document.getElementById("epmNewBtn").addEventListener("click", function(){
