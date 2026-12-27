@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.67</title>
+<title>OVERBOLT | NO BS v3.68</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -312,6 +312,8 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 .ch-box svg{width:100%;height:auto;display:block;touch-action:manipulation;}
 .ch-grid{stroke:var(--ink-base);stroke-opacity:.18;stroke-width:1;}
 .ch-axis{stroke:var(--ink-base);stroke-width:1;}
+.ch-vgrid{stroke-opacity:.3;}
+.ch-bad{fill:var(--ink-base);fill-opacity:.16;}
 .ch-txt{fill:var(--ink-base);font-family:var(--font-body);font-size:10px;}
 .ch-line{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;}
 .ch-line-r{stroke:var(--valid);filter:drop-shadow(0 0 calc(var(--halo-mult) * 2px) var(--valid));}
@@ -319,15 +321,9 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 .ch-pt{stroke:var(--ink-base);stroke-width:1;}
 .ch-pt-r{fill:var(--valid);}
 .ch-pt-k{fill:var(--neon);}
-.ch-pt.ch-plan{fill:var(--bg-0);}
-.ch-pt.ch-sel{stroke-width:2.5;}
-.ch-pt-r.ch-sel{r:7;}.ch-pt-k.ch-sel{r:5.5;}
-.ch-txt.ch-reps,.ch-sum .ch-reps,.ch-reps{fill:var(--valid);color:var(--valid);font-weight:700;}
-.ch-txt.ch-kg,.ch-kg{fill:var(--neon);color:var(--neon);font-weight:700;}
-.ch-hit{fill:transparent;cursor:pointer;}
-.ch-info{margin-top:8px;font-size:.8rem;line-height:1.4;text-align:center;color:var(--ink-base);min-height:2.8em;}
-.ch-info b{font-family:var(--font-display);}
-.ch-sum{margin-top:6px;font-size:.74rem;opacity:.85;text-align:center;color:var(--ink-base);}
+.ch-txt.ch-reps{fill:var(--valid);font-weight:700;}
+.ch-txt.ch-kg{fill:var(--neon);font-weight:700;}
+.ch-info{padding:24px 10px;font-size:.85rem;line-height:1.4;text-align:center;color:var(--ink-base);}
 .exo-band .eb-reset{
   flex:0 0 auto;width:30px;height:24px;border-radius:6px;padding:0;
   border:1px solid var(--ink-base);background:var(--serie-soft);
@@ -912,7 +908,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.67</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.68</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -1146,8 +1142,7 @@ html.licensed #licenseGate{ display:none !important; }
   <button class="pm-close" id="chartClose">✕</button>
   <div class="pm-panel">
     <div class="pm-title" id="chartTitle"></div>
-    <div class="ch-box"><div id="chartSvgWrap"></div><div class="ch-info" id="chartInfo"></div></div>
-    <div class="ch-sum" id="chartSum"></div>
+    <div class="ch-box"><div id="chartSvgWrap"></div></div>
   </div>
 </div>
 
@@ -5133,35 +5128,30 @@ function fillArchivedPanel(idx){
   panel.innerHTML = h;
 }
 /* ================= graphique d'évolution des charges d'un exercice ================= */
-var chartModal = document.getElementById("chartModal"), chartPts = [], chartExo = null;
-// Une semaine = un point : charge la plus lourde de la semaine (séries validées si elles existent, sinon toutes)
-// et répétitions faites à cette charge. Uniquement les lignes PROPRES à cet exercice : les semaines copiées depuis
-// un exercice remplacé (étiquetées de son ancien nom) ne sont jamais prises en compte.
+var chartModal = document.getElementById("chartModal");
+// Une semaine = une colonne. Colonne grisée si les données de la semaine sont incomplètes ou erronées
+// (série non cochée, charge ou répétitions manquantes) ou si la semaine n'a pas de ligne pour cet exercice.
+// Uniquement les lignes PROPRES à cet exercice : les semaines copiées d'un exercice remplacé
+// (étiquetées de son ancien nom) ne sont jamais prises en compte.
 function chartCollect(exo){
-  var data = currentData(), pts = [];
-  data.weeks.forEach(function(week, wi){
+  var data = currentData(), list = [];
+  data.weeks.forEach(function(week){
     var row = getWeekRow(week, exo.id);
-    if(!row || !row.series || row.nameAtTime) return;
-    var all = [], done = [];
+    if(!row || !row.series || !row.series.length || row.nameAtTime) return;
+    var ok = true, items = [];
     row.series.forEach(function(x){
-      var c = parseFloat(String(x.charge).replace(",", "."));
-      if(isNaN(c)) return;
-      var r = parseFloat(String(x.reps).replace(",", "."));
-      var item = {c:c, r:isNaN(r) ? null : r};
-      all.push(item);
-      if(x.validated) done.push(item);
+      var c = parseFloat(String(x.charge).replace(",", ".")), r = parseFloat(String(x.reps).replace(",", "."));
+      if(isNaN(c) || isNaN(r) || !x.validated){ ok = false; return; }
+      items.push({c:c, r:r});
     });
-    if(!all.length) return;
-    var validated = done.length > 0, src = validated ? done : all;
-    var max = Math.max.apply(null, src.map(function(q){ return q.c; }));
-    var reps = null;
-    src.forEach(function(q){ if(q.c === max && q.r !== null && (reps === null || q.r > reps)) reps = q.r; });
-    pts.push({
-      week:week, wi:wi, validated:validated, v:max, reps:reps,
-      detail: row.series.map(function(x){ return (x.charge !== "" ? x.charge : "–")+"×"+(x.reps !== "" ? x.reps : "–")+(x.validated ? " ✓" : ""); }).join(" · ")
-    });
+    var max = null, reps = null;
+    if(ok){
+      max = Math.max.apply(null, items.map(function(q){ return q.c; }));
+      items.forEach(function(q){ if(q.c === max && (reps === null || q.r > reps)) reps = q.r; });
+    }
+    list.push({week:week, ok:ok, v:max, reps:reps});
   });
-  return pts;
+  return list;
 }
 function chartNice(min, max){
   if(max === min){ min -= 2; max += 2; }
@@ -5170,72 +5160,70 @@ function chartNice(min, max){
   return {min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step, step: step};
 }
 function chartFmt(v){ return String(Math.round(v * 100) / 100); }
-function chartSelect(i){
-  var p = chartPts[i]; if(!p) return;
-  var end = new Date(p.week.startDate); end.setDate(end.getDate() + 6);
-  document.getElementById("chartInfo").innerHTML = '<b>'+t("week_prefix")+' '+isoWeekNumber(p.week.startDate)+' · '+fmtDM(p.week.startDate)+' – '+fmtDM(end)+'</b><br>'+
-    (p.reps !== null ? chartFmt(p.reps)+' '+t("unit_reps")+' · ' : '')+chartFmt(p.v)+' '+t("unit_kg") + (p.validated ? "" : ' <span style="opacity:.7">(○)</span>') + '<br><span style="opacity:.85">'+escapeHtml(p.detail)+'</span>';
-  document.querySelectorAll("#chartSvgWrap .ch-pt").forEach(function(c){ c.classList.toggle("ch-sel", +c.getAttribute("data-i") === i); });
-}
 function openExoChart(ei){
   var data = currentData(), exo = data.exercises[ei];
   if(!exo) return;
-  chartExo = exo; chartPts = chartCollect(exo);
+  var list = chartCollect(exo), good = list.filter(function(q){ return q.ok; });
   document.getElementById("chartTitle").textContent = tf("chart_title", exo.name);
-  var wrap = document.getElementById("chartSvgWrap"), info = document.getElementById("chartInfo"), sum = document.getElementById("chartSum");
-  if(!chartPts.length){
-    wrap.innerHTML = ""; info.textContent = t("chart_none"); sum.textContent = "";
+  var wrap = document.getElementById("chartSvgWrap");
+  if(!good.length){
+    wrap.innerHTML = '<div class="ch-info">'+t("chart_none")+'</div>';
   } else {
-    var W = 340, H = 306, L = 38, R = 16, n = chartPts.length, iw = W - L - R;
+    var W = 340, H = 282, L = 38, R = 16, iw = W - L - R;
     var T1 = 26, H1 = 136, T2 = 206, H2 = 50;
-    var repsVals = chartPts.filter(function(p){ return p.reps !== null; }).map(function(p){ return p.reps; });
-    var hasReps = repsVals.length > 0;
-    var sr = hasReps ? chartNice(Math.max(0, Math.min.apply(null, repsVals) - 1), Math.max.apply(null, repsVals) + 1) : null;
-    var kgVals = chartPts.map(function(p){ return p.v; });
+    var base0 = new Date(list[0].week.startDate);
+    list.forEach(function(q){ q.k = Math.round((new Date(q.week.startDate) - base0) / (7 * 864e5)); });
+    var nk = list[list.length - 1].k + 1, okK = {};
+    good.forEach(function(q){ okK[q.k] = true; });
+    var repsVals = good.map(function(q){ return q.reps; }), kgVals = good.map(function(q){ return q.v; });
+    var sr = chartNice(Math.max(0, Math.min.apply(null, repsVals) - 1), Math.max.apply(null, repsVals) + 1);
     var sk = chartNice(Math.min.apply(null, kgVals), Math.max.apply(null, kgVals));
-    function X(i){ return L + (n === 1 ? iw / 2 : iw * i / (n - 1)); }
+    function XK(k){ return L + iw * (k + 0.5) / nk; }
     function YR(v){ return T1 + H1 - H1 * (v - sr.min) / (sr.max - sr.min); }
     function YK(v){ return T2 + H2 - H2 * (v - sk.min) / (sk.max - sk.min); }
     var g = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
-    // zone du haut : répétitions
-    g += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text>';
-    if(hasReps){
-      for(var y = sr.min; y <= sr.max + 1e-9; y += sr.step){
-        g += '<line class="ch-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+YR(y)+'" y2="'+YR(y)+'"/><text class="ch-txt" x="'+(L-5)+'" y="'+(YR(y)+3)+'" text-anchor="end">'+chartFmt(y)+'</text>';
-      }
-      g += '<line class="ch-axis" x1="'+L+'" x2="'+L+'" y1="'+T1+'" y2="'+(T1+H1)+'"/>';
-      var rp = chartPts.map(function(p, i){ return p.reps === null ? null : X(i)+","+YR(p.reps); }).filter(function(q){ return q; });
-      if(rp.length > 1) g += '<polyline class="ch-line ch-line-r" points="'+rp.join(" ")+'"/>';
-      chartPts.forEach(function(p, i){ if(p.reps !== null) g += '<circle class="ch-pt ch-pt-r'+(p.validated ? "" : " ch-plan")+'" data-i="'+i+'" cx="'+X(i)+'" cy="'+YR(p.reps)+'" r="5"/>'; });
+    // colonnes grisées : semaines aux données incomplètes ou erronées
+    for(var k0 = 0; k0 < nk; k0++){
+      if(!okK[k0]) g += '<rect class="ch-bad" x="'+(L + iw * k0 / nk)+'" y="'+T1+'" width="'+(iw / nk)+'" height="'+(T2 + H2 - T1)+'"/>';
     }
-    // zone du bas : poids
+    // quadrillage : les lignes verticales sont les bornes des semaines, le point et le numéro sont au milieu
+    for(var k = 0; k <= nk; k++){ var xb = L + iw * k / nk; g += '<line class="ch-grid ch-vgrid" x1="'+xb+'" x2="'+xb+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
+    g += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text>';
+    for(var y = sr.min; y <= sr.max + 1e-9; y += sr.step){
+      g += '<line class="ch-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+YR(y)+'" y2="'+YR(y)+'"/><text class="ch-txt" x="'+(L-5)+'" y="'+(YR(y)+3)+'" text-anchor="end">'+chartFmt(y)+'</text>';
+    }
+    g += '<line class="ch-axis" x1="'+L+'" x2="'+L+'" y1="'+T1+'" y2="'+(T1+H1)+'"/>';
     g += '<text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>';
     [sk.min, sk.max].forEach(function(v){
       g += '<line class="ch-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+YK(v)+'" y2="'+YK(v)+'"/><text class="ch-txt" x="'+(L-5)+'" y="'+(YK(v)+3)+'" text-anchor="end">'+chartFmt(v)+'</text>';
     });
     g += '<line class="ch-axis" x1="'+L+'" x2="'+L+'" y1="'+T2+'" y2="'+(T2+H2)+'"/><line class="ch-axis" x1="'+L+'" x2="'+(W-R)+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
-    if(n > 1) g += '<polyline class="ch-line ch-line-k" points="'+chartPts.map(function(p, i){ return X(i)+","+YK(p.v); }).join(" ")+'"/>';
-    chartPts.forEach(function(p, i){ g += '<circle class="ch-pt ch-pt-k'+(p.validated ? "" : " ch-plan")+'" data-i="'+i+'" cx="'+X(i)+'" cy="'+YK(p.v)+'" r="3.6"/>'; });
-    var every = Math.ceil(n / 8);
-    chartPts.forEach(function(p, i){
-      if(i % every === 0 || i === n - 1) g += '<text class="ch-txt" x="'+X(i)+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(p.week.startDate)+'</text>';
+    // courbes : interrompues devant une colonne grisée
+    var segs = [], cur = [];
+    good.forEach(function(q){
+      if(cur.length && q.k !== cur[cur.length - 1].k + 1){ segs.push(cur); cur = []; }
+      cur.push(q);
     });
-    // zones de toucher : une colonne par semaine (haut + bas)
-    chartPts.forEach(function(p, i){
-      var w = n === 1 ? iw : iw / (n - 1);
-      g += '<rect class="ch-hit" data-i="'+i+'" x="'+(X(i) - w / 2)+'" y="'+T1+'" width="'+w+'" height="'+(T2 + H2 - T1)+'"/>';
+    segs.push(cur);
+    segs.forEach(function(sg){
+      if(sg.length < 2) return;
+      g += '<polyline class="ch-line ch-line-r" points="'+sg.map(function(q){ return XK(q.k)+","+YR(q.reps); }).join(" ")+'"/>';
+      g += '<polyline class="ch-line ch-line-k" points="'+sg.map(function(q){ return XK(q.k)+","+YK(q.v); }).join(" ")+'"/>';
     });
+    good.forEach(function(q){
+      g += '<circle class="ch-pt ch-pt-r" cx="'+XK(q.k)+'" cy="'+YR(q.reps)+'" r="5"/><circle class="ch-pt ch-pt-k" cx="'+XK(q.k)+'" cy="'+YK(q.v)+'" r="3.6"/>';
+    });
+    // numéro de chaque semaine (même grisée), centré sous sa colonne
+    var every = Math.ceil(nk / 9);
+    for(var kk = 0; kk < nk; kk++){
+      if(kk % every !== 0 && kk !== nk - 1) continue;
+      var dk = new Date(base0); dk.setDate(dk.getDate() + 7 * kk);
+      g += '<text class="ch-txt" x="'+XK(kk)+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(dk.toISOString())+'</text>';
+    }
     wrap.innerHTML = g + '</svg>';
-    chartSelect(n - 1);
-    var first = chartPts[0].v, last = chartPts[n - 1].v, d = last - first;
-    var leg = '<span class="ch-reps">● '+t("unit_reps")+'</span>  <span class="ch-kg">● '+t("unit_kg")+'</span>  ·  '+t("chart_legend");
-    sum.innerHTML = (n > 1 ? chartFmt(first)+' → '+chartFmt(last)+' '+t("unit_kg")+' ('+(d > 0 ? "+" : "")+chartFmt(d)+')<br>' : '') + leg;
   }
   chartModal.classList.add("open");
 }
-document.getElementById("chartSvgWrap").addEventListener("click", function(e){
-  var c = e.target.closest("[data-i]"); if(c) chartSelect(+c.getAttribute("data-i"));
-});
 document.getElementById("chartClose").addEventListener("click", function(){ chartModal.classList.remove("open"); markModalClosed(); });
 chartModal.addEventListener("click", function(e){ if(e.target === chartModal){ chartModal.classList.remove("open"); markModalClosed(); } });
 
