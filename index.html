@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.70</title>
+<title>OVERBOLT | NO BS v3.71</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -309,7 +309,10 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 /* graphique d'évolution des charges */
 #chartModal .pm-panel{max-width:420px;}
 .ch-box{border:1px solid var(--ink-base);border-radius:12px;background:var(--bg-0);color:var(--ink-base);padding:10px 8px 8px;}
-.ch-box svg{width:100%;height:auto;display:block;touch-action:manipulation;}
+#chartSvgWrap{display:flex;align-items:flex-start;}
+.ch-box svg{display:block;flex:0 0 auto;max-width:none;}
+.ch-scroll{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;}
+.ch-scroll::-webkit-scrollbar{display:none;}
 .ch-grid{stroke:var(--ink-base);stroke-opacity:.18;stroke-width:1;}
 .ch-axis{stroke:var(--ink-base);stroke-width:1;}
 .ch-vgrid{stroke-opacity:.3;}
@@ -908,7 +911,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.70</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.71</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -5208,39 +5211,46 @@ function openExoChart(ei){
   if(!exo) return;
   var list = chartCollect(exo), good = list.filter(function(q){ return q.ok; });
   document.getElementById("chartTitle").textContent = tf("chart_title", exo.name);
+  chartModal.classList.add("open"); // ouvert AVANT de dessiner : on mesure la largeur disponible
   var wrap = document.getElementById("chartSvgWrap");
   if(!good.length){
     wrap.innerHTML = '<div class="ch-info">'+t("chart_none")+'</div>';
   } else {
-    var W = 340, H = 282, L = 38, R = 16, iw = W - L - R;
+    // L'axe vertical (graduations) reste fixe à gauche ; seules les semaines défilent horizontalement.
+    // Toutes les semaines ont leur nom ; si elles ne tiennent pas, on fait défiler (départ : semaines récentes à droite).
+    var H = 282, L = 38, RP = 8, MINCOL = 31;
     var T1 = 26, H1 = 136, T2 = 206, H2 = 50;
     var base0 = new Date(list[0].week.startDate);
     list.forEach(function(q){ q.k = Math.round((new Date(q.week.startDate) - base0) / (7 * 864e5)); });
     var nk = list[list.length - 1].k + 1, okK = {};
     good.forEach(function(q){ okK[q.k] = true; });
+    var availW = Math.max(120, (wrap.clientWidth || 320) - L - RP);
+    var colW = Math.max(MINCOL, availW / nk), PW = colW * nk, SW = PW + RP;
     var repsVals = good.map(function(q){ return q.reps; }), kgVals = good.map(function(q){ return q.v; });
     var sr = chartNice(Math.max(0, Math.min.apply(null, repsVals) - 1), Math.max.apply(null, repsVals) + 1);
     var sk = chartNice(Math.min.apply(null, kgVals), Math.max.apply(null, kgVals));
-    function XK(k){ return L + iw * (k + 0.5) / nk; }
+    function XK(k){ return colW * (k + 0.5); }
     function YR(v){ return T1 + H1 - H1 * (v - sr.min) / (sr.max - sr.min); }
     function YK(v){ return T2 + H2 - H2 * (v - sk.min) / (sk.max - sk.min); }
-    var g = '<svg viewBox="0 0 '+W+' '+H+'" role="img">';
-    // colonnes grisées : semaines aux données incomplètes ou erronées
-    for(var k0 = 0; k0 < nk; k0++){
-      if(!okK[k0]) g += '<rect class="ch-bad" x="'+(L + iw * k0 / nk)+'" y="'+T1+'" width="'+(iw / nk)+'" height="'+(T2 + H2 - T1)+'"/>';
-    }
-    // quadrillage : les lignes verticales sont les bornes des semaines, le point et le numéro sont au milieu
-    for(var k = 0; k <= nk; k++){ var xb = L + iw * k / nk; g += '<line class="ch-grid ch-vgrid" x1="'+xb+'" x2="'+xb+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
-    g += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text>';
+    // axe fixe (gauche)
+    var ga = '<svg width="'+L+'" height="'+H+'" viewBox="0 0 '+L+' '+H+'" aria-hidden="true">';
+    ga += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text><text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>';
     for(var y = sr.min; y <= sr.max + 1e-9; y += sr.step){
-      g += '<line class="ch-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+YR(y)+'" y2="'+YR(y)+'"/><text class="ch-txt" x="'+(L-5)+'" y="'+(YR(y)+3)+'" text-anchor="end">'+chartFmt(y)+'</text>';
+      ga += '<text class="ch-txt" x="'+(L-5)+'" y="'+(YR(y)+3)+'" text-anchor="end">'+chartFmt(y)+'</text>';
     }
-    g += '<line class="ch-axis" x1="'+L+'" x2="'+L+'" y1="'+T1+'" y2="'+(T1+H1)+'"/>';
-    g += '<text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>';
-    [sk.min, sk.max].forEach(function(v){
-      g += '<line class="ch-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+YK(v)+'" y2="'+YK(v)+'"/><text class="ch-txt" x="'+(L-5)+'" y="'+(YK(v)+3)+'" text-anchor="end">'+chartFmt(v)+'</text>';
-    });
-    g += '<line class="ch-axis" x1="'+L+'" x2="'+L+'" y1="'+T2+'" y2="'+(T2+H2)+'"/><line class="ch-axis" x1="'+L+'" x2="'+(W-R)+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
+    [sk.min, sk.max].forEach(function(v){ ga += '<text class="ch-txt" x="'+(L-5)+'" y="'+(YK(v)+3)+'" text-anchor="end">'+chartFmt(v)+'</text>'; });
+    ga += '<line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T1+'" y2="'+(T1+H1)+'"/><line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T2+'" y2="'+(T2+H2)+'"/></svg>';
+    // zone qui défile
+    var g = '<svg width="'+SW+'" height="'+H+'" viewBox="0 0 '+SW+' '+H+'" role="img">';
+    for(var k0 = 0; k0 < nk; k0++){
+      if(!okK[k0]) g += '<rect class="ch-bad" x="'+(colW * k0)+'" y="'+T1+'" width="'+colW+'" height="'+(T2 + H2 - T1)+'"/>';
+    }
+    for(var k = 0; k <= nk; k++){ g += '<line class="ch-grid ch-vgrid" x1="'+(colW * k)+'" x2="'+(colW * k)+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
+    for(var y2 = sr.min; y2 <= sr.max + 1e-9; y2 += sr.step){
+      g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+YR(y2)+'" y2="'+YR(y2)+'"/>';
+    }
+    [sk.min, sk.max].forEach(function(v){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+YK(v)+'" y2="'+YK(v)+'"/>'; });
+    g += '<line class="ch-axis" x1="0" x2="'+PW+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
     // courbes : interrompues devant une colonne grisée
     var segs = [], cur = [];
     good.forEach(function(q){
@@ -5256,16 +5266,15 @@ function openExoChart(ei){
     good.forEach(function(q){
       g += '<circle class="ch-pt ch-pt-r" cx="'+XK(q.k)+'" cy="'+YR(q.reps)+'" r="5"/><circle class="ch-pt ch-pt-k" cx="'+XK(q.k)+'" cy="'+YK(q.v)+'" r="3.6"/>';
     });
-    // numéro de chaque semaine (même grisée), centré sous sa colonne
-    var every = Math.ceil(nk / 9);
+    // nom de CHAQUE semaine (même grisée), centré sous sa colonne
     for(var kk = 0; kk < nk; kk++){
-      if(kk % every !== 0 && kk !== nk - 1) continue;
       var dk = new Date(base0); dk.setDate(dk.getDate() + 7 * kk);
       g += '<text class="ch-txt" x="'+XK(kk)+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(dk.toISOString())+'</text>';
     }
-    wrap.innerHTML = g + '</svg>';
+    wrap.innerHTML = ga + '<div class="ch-scroll" id="chScroll">' + g + '</svg></div>';
+    var sc = document.getElementById("chScroll");
+    sc.scrollLeft = sc.scrollWidth; // départ : semaines récentes visibles, on fait défiler vers la gauche pour l'historique
   }
-  chartModal.classList.add("open");
 }
 document.getElementById("chartClose").addEventListener("click", function(){ chartModal.classList.remove("open"); markModalClosed(); });
 chartModal.addEventListener("click", function(e){ if(e.target === chartModal){ chartModal.classList.remove("open"); markModalClosed(); } });
