@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.66</title>
+<title>OVERBOLT | NO BS v3.67</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -264,21 +264,21 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 }
 .exo-band{
   margin:0 8px 10px;padding:8px 10px;border-radius:10px;
-  display:grid;grid-template-columns:86px 1fr 86px;align-items:center;gap:8px;
+  display:grid;grid-template-columns:65px 1fr 65px;align-items:center;gap:8px;
   background:var(--neon-soft);border:1px solid var(--neon);
   box-shadow:0 0 calc(var(--halo-mult) * 5px) var(--neon-soft);
   transition:border-color .15s, box-shadow .15s, background .15s;
 }
-.exo-band .eb-left{display:flex;align-items:center;gap:6px;}
+.exo-band .eb-left{display:flex;align-items:center;gap:5px;justify-self:start;}
 .exo-band .eb-icon{
-  width:42px;height:42px;border-radius:50%;flex:0 0 auto;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+  width:30px;height:51px;border-radius:6px;flex:0 0 auto;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:1.25rem;
   background:var(--neon-soft);border:1px solid var(--ink-base);
   box-shadow:0 0 calc(var(--halo-mult) * 5px) var(--neon-soft);
 }
 .exo-band .eb-arrows{display:flex;flex-direction:column;gap:3px;}
 .exo-band .eb-arrow{
-  width:28px;height:23px;border-radius:6px;flex:0 0 auto;padding:0;
+  width:30px;height:24px;border-radius:6px;flex:0 0 auto;padding:0;
   border:1px solid var(--ink-base);background:var(--neon-soft);
   color:var(--ink-base);font-size:.82rem;cursor:pointer;font-weight:900;
   display:flex;align-items:center;justify-content:center;line-height:1;
@@ -289,14 +289,14 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 .exo-band .eb-name{font-family:var(--font-display);font-weight:700;font-size:.86rem;letter-spacing:.01em;color:var(--text);text-align:center;cursor:pointer;padding:2px 0;}
 .exo-band .eb-num{font-family:var(--font-digit);font-weight:900;font-size:1.15rem;color:var(--ink-base);margin-right:6px;}
 .exo-band .eb-del{
-  flex:0 0 auto;width:26px;height:24px;border-radius:6px;padding:0;
+  flex:0 0 auto;width:30px;height:24px;border-radius:6px;padding:0;
   border:1px solid var(--ink-base);background:var(--serie-soft);
   color:var(--ink-base);font-size:.78rem;cursor:pointer;font-weight:900;
   display:flex;align-items:center;justify-content:center;line-height:1;
   box-shadow:0 0 calc(var(--halo-mult) * 4px) var(--serie-soft);
 }
 .exo-band .eb-del:active{transform:scale(.9);}
-.exo-band .eb-right{display:flex;flex-direction:row;align-items:center;gap:5px;justify-self:center;}
+.exo-band .eb-right{display:flex;flex-direction:row;align-items:center;gap:5px;justify-self:end;}
 .exo-band .eb-col{display:flex;flex-direction:column;gap:3px;}
 .exo-band .eb-chart{
   flex:0 0 auto;width:30px;height:51px;border-radius:6px;padding:0;
@@ -329,7 +329,7 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 .ch-info b{font-family:var(--font-display);}
 .ch-sum{margin-top:6px;font-size:.74rem;opacity:.85;text-align:center;color:var(--ink-base);}
 .exo-band .eb-reset{
-  flex:0 0 auto;width:26px;height:24px;border-radius:6px;padding:0;
+  flex:0 0 auto;width:30px;height:24px;border-radius:6px;padding:0;
   border:1px solid var(--ink-base);background:var(--serie-soft);
   color:var(--ink-base);font-size:.86rem;cursor:pointer;font-weight:900;
   display:flex;align-items:center;justify-content:center;line-height:1;
@@ -912,7 +912,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.66</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.67</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
