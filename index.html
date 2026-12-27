@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.63</title>
+<title>OVERBOLT | NO BS v3.64</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -881,7 +881,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.63</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.64</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -3019,9 +3019,18 @@ function cloneSerieFrom(s){
     validated:false, chargeAuto:true, repsAuto:true, restAuto:true
   };
 }
-// Construit, pour chaque exercice (identifié par son nom), la meilleure paire
-// poids+reps effectuée la semaine passée, toutes séances confondues. Le poids
-// prime : à poids égal ou supérieur, on garde les reps qui allaient avec.
+// Un même exercice (même nom) peut figurer dans plusieurs séances. Pour chacun, on retient la ligne de la semaine
+// la plus élevée parmi toutes les séances (charge la plus lourde, puis volume charge × reps le plus grand) :
+// série par série (nombre de séries, charges, répétitions, repos). Figé AVANT toute création de semaine.
+function rowScore(series){
+  var max = -1, vol = 0;
+  (series || []).forEach(function(x){
+    var c = parseFloat(x.charge), r = parseFloat(x.reps);
+    if(!isNaN(c)){ if(c > max) max = c; vol += c * (isNaN(r) ? 0 : r); }
+  });
+  return {max:max, vol:vol};
+}
+function scoreBeats(a, b){ return a.max > b.max || (a.max === b.max && a.vol > b.vol); }
 function buildBestPerfSnapshot(){
   var snap = {};
   state.dayOrder.forEach(function(d){
@@ -3032,15 +3041,12 @@ function buildBestPerfSnapshot(){
       var name = (exo.name || "").trim().toLowerCase();
       if(!name) return;
       var row = getWeekRow(week, exo.id);
-      if(!row || !row.series) return;
-      row.series.forEach(function(s){
-        var c = parseFloat(s.charge);
-        if(isNaN(c)) return;
-        var cur = snap[name];
-        if(!cur || c > parseFloat(cur.charge)){
-          snap[name] = {charge: s.charge, reps: s.reps};
-        }
-      });
+      if(!row || !row.series || !row.series.length) return;
+      var sc = rowScore(row.series);
+      if(sc.max < 0) return; // aucune charge saisie : rien à reprendre
+      if(!snap[name] || scoreBeats(sc, snap[name].score)){
+        snap[name] = {score: sc, series: row.series.map(function(x){ return {charge:x.charge, reps:x.reps, rest:x.rest, chargeAuto:x.chargeAuto, repsAuto:x.repsAuto, restAuto:x.restAuto}; })};
+      }
     });
   });
   return snap;
@@ -3048,9 +3054,17 @@ function buildBestPerfSnapshot(){
 function defaultWeek(n, exerciseIds, startDate, prevWeek, day, bestSnapshot){
   var rows = (exerciseIds||[]).map(function(id){
     var prevRow = prevWeek ? getWeekRow(prevWeek, id) : null;
-    // Nouvelle semaine = COPIE EXACTE de la précédente : même nombre de séries, mêmes charges, répétitions et repos
-    // série par série (rien n'est remonté ni lissé), seules les coches de validation repartent à zéro.
-    var series = prevRow ? prevRow.series.map(function(x){
+    var source = prevRow ? prevRow.series : null;
+    // Même exercice dans plusieurs séances : on reprend TOUJOURS les valeurs de la semaine la plus élevée
+    // (si la plus élevée est celle de cette séance, c'est une copie exacte de sa semaine précédente).
+    if(day && bestSnapshot){
+      var exo = (day.exercises || []).filter(function(e){ return e.id === id; })[0];
+      var name = exo ? (exo.name || "").trim().toLowerCase() : "";
+      var best = name ? bestSnapshot[name] : null;
+      if(best && (!source || scoreBeats(best.score, rowScore(source)))) source = best.series;
+    }
+    // sinon : copie exacte de la semaine précédente (nombre de séries, charges, reps, repos), seules les coches repartent à zéro
+    var series = source ? source.map(function(x){
       return { charge:x.charge, reps:x.reps, rest:x.rest, validated:false,
                chargeAuto:x.chargeAuto !== false, repsAuto:x.repsAuto !== false, restAuto:x.restAuto !== false };
     }) : defaultRow();
