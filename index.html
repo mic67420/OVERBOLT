@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.71</title>
+<title>OVERBOLT | NO BS v3.73</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -911,7 +911,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.71</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.73</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -5220,9 +5220,9 @@ function openExoChart(ei){
     // Toutes les semaines ont leur nom ; si elles ne tiennent pas, on fait défiler (départ : semaines récentes à droite).
     var H = 282, L = 38, RP = 8, MINCOL = 31;
     var T1 = 26, H1 = 136, T2 = 206, H2 = 50;
-    var base0 = new Date(list[0].week.startDate);
-    list.forEach(function(q){ q.k = Math.round((new Date(q.week.startDate) - base0) / (7 * 864e5)); });
-    var nk = list[list.length - 1].k + 1, okK = {};
+    // une colonne par semaine EXISTANTE pour cet exercice (les semaines absentes n'ont pas de colonne)
+    list.forEach(function(q, i){ q.k = i; });
+    var nk = list.length, okK = {};
     good.forEach(function(q){ okK[q.k] = true; });
     var availW = Math.max(120, (wrap.clientWidth || 320) - L - RP);
     var colW = Math.max(MINCOL, availW / nk), PW = colW * nk, SW = PW + RP;
@@ -5266,11 +5266,10 @@ function openExoChart(ei){
     good.forEach(function(q){
       g += '<circle class="ch-pt ch-pt-r" cx="'+XK(q.k)+'" cy="'+YR(q.reps)+'" r="5"/><circle class="ch-pt ch-pt-k" cx="'+XK(q.k)+'" cy="'+YK(q.v)+'" r="3.6"/>';
     });
-    // nom de CHAQUE semaine (même grisée), centré sous sa colonne
-    for(var kk = 0; kk < nk; kk++){
-      var dk = new Date(base0); dk.setDate(dk.getDate() + 7 * kk);
-      g += '<text class="ch-txt" x="'+XK(kk)+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(dk.toISOString())+'</text>';
-    }
+    // nom de CHAQUE semaine affichée (même grisée), centré sous sa colonne
+    list.forEach(function(q){
+      g += '<text class="ch-txt" x="'+XK(q.k)+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(q.week.startDate)+'</text>';
+    });
     wrap.innerHTML = ga + '<div class="ch-scroll" id="chScroll">' + g + '</svg></div>';
     var sc = document.getElementById("chScroll");
     sc.scrollLeft = sc.scrollWidth; // départ : semaines récentes visibles, on fait défiler vers la gauche pour l'historique
