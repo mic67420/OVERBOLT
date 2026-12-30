@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.71</title>
+<title>OVERBOLT | NO BS v3.72</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -356,6 +356,10 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 .week-pill button{background:none;border:1px solid var(--ink-base);border-radius:6px;color:var(--ink-base);font-size:.8rem;line-height:1;cursor:pointer;padding:2px 5px;}
 .week-best{font-size:.78rem;margin-right:3px;}
 .week-pill-best{color:#ffd15c;}
+.week-pill-open{outline:1px dashed var(--ink-base);outline-offset:2px;border-radius:6px;}
+.week-pill .wk-close{margin-left:auto;}
+.week-pill .wk-lock{margin-left:auto;}
+.week-pill .wk-lock + .wk-close{margin-left:0;}
 .week-old-name{color:var(--danger);font-style:italic;}
 .week-group-cards{display:flex;gap:5px;height:var(--row-h);position:relative;}
 .week-group:not(:first-child){margin-left:16px;}
@@ -911,7 +915,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.71</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.72</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -1708,6 +1712,7 @@ var TRANSLATIONS = {
     settings_language:"Langue",
     settings_warmup_min:"Temps d'échauffement (minutes)",
     settings_weeks:"Gestion des semaines", weeks_auto:"🔄 Automatique", weeks_manual:"✋ Manuel",
+    week_unlock_title:"Rouvrir cette semaine pour la modifier", week_lock_title:"Verrouiller cette semaine", week_close_title:"Clôturer la séance de cette semaine", confirm_unlock_week:"Rouvrir la semaine {0} pour pouvoir la modifier et valider ses séries ?", confirm_week_close:"Clôturer la séance de la semaine {0} ?",
     chart_btn_title:"Voir l'évolution des charges", chart_title:"Évolution : {0}", chart_none:"Aucune charge saisie pour cet exercice.", chart_legend:"● validée  ○ non validée",
     add_next_week_btn:"＋ Ajouter la semaine suivante", next_week_exists:"La semaine suivante est déjà ajoutée.", confirm_add_week_early:"Ajouter la semaine du {0} à toutes les séances ? Les coches repartent à zéro.",
     settings_pad:"Clavier des chiffres", pad_on:"🔢 OVERBOLT", pad_off:"📱 Téléphone",
@@ -1784,6 +1789,7 @@ var TRANSLATIONS = {
     settings_language:"Language",
     settings_warmup_min:"Warm-up duration (minutes)",
     settings_weeks:"Week management", weeks_auto:"🔄 Automatic", weeks_manual:"✋ Manual",
+    week_unlock_title:"Reopen this week to edit it", week_lock_title:"Lock this week", week_close_title:"Close this week's session", confirm_unlock_week:"Reopen week {0} so you can edit it and validate its sets?", confirm_week_close:"Close the session of week {0}?",
     chart_btn_title:"See weight progress", chart_title:"Progress: {0}", chart_none:"No weight entered for this exercise yet.", chart_legend:"● done  ○ not validated",
     add_next_week_btn:"＋ Add next week", next_week_exists:"Next week has already been added.", confirm_add_week_early:"Add the week of {0} to all workouts? Checkmarks will be reset.",
     settings_pad:"Number keypad", pad_on:"🔢 OVERBOLT", pad_off:"📱 Phone",
@@ -1858,6 +1864,7 @@ var TRANSLATIONS = {
     settings_language:"Idioma",
     settings_warmup_min:"Duración del calentamiento (minutos)",
     settings_weeks:"Gestión de semanas", weeks_auto:"🔄 Automática", weeks_manual:"✋ Manual",
+    week_unlock_title:"Reabrir esta semana para editarla", week_lock_title:"Bloquear esta semana", week_close_title:"Cerrar la sesión de esta semana", confirm_unlock_week:"¿Reabrir la semana {0} para editarla y validar sus series?", confirm_week_close:"¿Cerrar la sesión de la semana {0}?",
     chart_btn_title:"Ver la evolución de las cargas", chart_title:"Evolución: {0}", chart_none:"Aún no hay carga registrada para este ejercicio.", chart_legend:"● validada  ○ sin validar",
     add_next_week_btn:"＋ Añadir la semana siguiente", next_week_exists:"La semana siguiente ya está añadida.", confirm_add_week_early:"¿Añadir la semana del {0} a todos los entrenos? Las marcas se reinician.",
     settings_pad:"Teclado numérico", pad_on:"🔢 OVERBOLT", pad_off:"📱 Teléfono",
@@ -1929,6 +1936,7 @@ var TRANSLATIONS = {
     settings_language:"Sprache",
     settings_warmup_min:"Aufwärmdauer (Minuten)",
     settings_weeks:"Wochenverwaltung", weeks_auto:"🔄 Automatisch", weeks_manual:"✋ Manuell",
+    week_unlock_title:"Diese Woche zum Bearbeiten öffnen", week_lock_title:"Diese Woche sperren", week_close_title:"Einheit dieser Woche abschließen", confirm_unlock_week:"Woche {0} wieder öffnen, um sie zu bearbeiten und Sätze zu bestätigen?", confirm_week_close:"Einheit der Woche {0} abschließen?",
     chart_btn_title:"Gewichtsverlauf anzeigen", chart_title:"Verlauf: {0}", chart_none:"Noch kein Gewicht für diese Übung eingetragen.", chart_legend:"● erledigt  ○ nicht bestätigt",
     add_next_week_btn:"＋ Nächste Woche hinzufügen", next_week_exists:"Die nächste Woche wurde bereits hinzugefügt.", confirm_add_week_early:"Woche vom {0} zu allen Einheiten hinzufügen? Die Haken werden zurückgesetzt.",
     settings_pad:"Zahlentastatur", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefon",
@@ -2000,6 +2008,7 @@ var TRANSLATIONS = {
     settings_language:"Lingua",
     settings_warmup_min:"Durata riscaldamento (minuti)",
     settings_weeks:"Gestione settimane", weeks_auto:"🔄 Automatica", weeks_manual:"✋ Manuale",
+    week_unlock_title:"Riapri questa settimana per modificarla", week_lock_title:"Blocca questa settimana", week_close_title:"Chiudi la sessione di questa settimana", confirm_unlock_week:"Riaprire la settimana {0} per modificarla e convalidare le serie?", confirm_week_close:"Chiudere la sessione della settimana {0}?",
     chart_btn_title:"Vedi l'evoluzione dei carichi", chart_title:"Evoluzione: {0}", chart_none:"Nessun carico inserito per questo esercizio.", chart_legend:"● validata  ○ non validata",
     add_next_week_btn:"＋ Aggiungi la settimana successiva", next_week_exists:"La settimana successiva è già stata aggiunta.", confirm_add_week_early:"Aggiungere la settimana del {0} a tutti gli allenamenti? Le spunte ripartono da zero.",
     settings_pad:"Tastierino numerico", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefono",
@@ -2071,6 +2080,7 @@ var TRANSLATIONS = {
     settings_language:"Язык",
     settings_warmup_min:"Длительность разминки (мин)",
     settings_weeks:"Управление неделями", weeks_auto:"🔄 Автоматически", weeks_manual:"✋ Вручную",
+    week_unlock_title:"Открыть эту неделю для редактирования", week_lock_title:"Заблокировать эту неделю", week_close_title:"Завершить тренировку этой недели", confirm_unlock_week:"Открыть неделю {0}, чтобы изменить её и подтвердить подходы?", confirm_week_close:"Завершить тренировку недели {0}?",
     chart_btn_title:"Показать динамику весов", chart_title:"Динамика: {0}", chart_none:"Для этого упражнения вес ещё не введён.", chart_legend:"● выполнено  ○ не подтверждено",
     add_next_week_btn:"＋ Добавить следующую неделю", next_week_exists:"Следующая неделя уже добавлена.", confirm_add_week_early:"Добавить неделю с {0} во все тренировки? Отметки будут сброшены.",
     settings_pad:"Цифровая клавиатура", pad_on:"🔢 OVERBOLT", pad_off:"📱 Телефон",
@@ -2142,6 +2152,7 @@ var TRANSLATIONS = {
     settings_language:"语言",
     settings_warmup_min:"热身时长（分钟）",
     settings_weeks:"周次管理", weeks_auto:"🔄 自动", weeks_manual:"✋ 手动",
+    week_unlock_title:"重新打开本周以便修改", week_lock_title:"锁定本周", week_close_title:"结束本周的训练", confirm_unlock_week:"重新打开第 {0} 周，以便修改并确认各组？", confirm_week_close:"结束第 {0} 周的训练？",
     chart_btn_title:"查看重量变化", chart_title:"进度：{0}", chart_none:"该动作还没有录入重量。", chart_legend:"● 已完成  ○ 未确认",
     add_next_week_btn:"＋ 添加下一周", next_week_exists:"下一周已添加。", confirm_add_week_early:"将 {0} 起的一周添加到所有训练？勾选将被重置。",
     settings_pad:"数字键盘", pad_on:"🔢 OVERBOLT", pad_off:"📱 手机",
@@ -2213,6 +2224,7 @@ var TRANSLATIONS = {
     settings_language:"Idioma",
     settings_warmup_min:"Duração do aquecimento (minutos)",
     settings_weeks:"Gestão de semanas", weeks_auto:"🔄 Automática", weeks_manual:"✋ Manual",
+    week_unlock_title:"Reabrir esta semana para editar", week_lock_title:"Bloquear esta semana", week_close_title:"Encerrar o treino desta semana", confirm_unlock_week:"Reabrir a semana {0} para editá-la e validar as séries?", confirm_week_close:"Encerrar o treino da semana {0}?",
     chart_btn_title:"Ver a evolução das cargas", chart_title:"Evolução: {0}", chart_none:"Ainda não há carga registada para este exercício.", chart_legend:"● validada  ○ não validada",
     add_next_week_btn:"＋ Adicionar a semana seguinte", next_week_exists:"A semana seguinte já foi adicionada.", confirm_add_week_early:"Adicionar a semana de {0} a todos os treinos? As marcações voltam a zero.",
     settings_pad:"Teclado numérico", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telemóvel",
@@ -2284,6 +2296,7 @@ var TRANSLATIONS = {
     settings_language:"言語",
     settings_warmup_min:"ウォームアップ時間（分）",
     settings_weeks:"週の管理", weeks_auto:"🔄 自動", weeks_manual:"✋ 手動",
+    week_unlock_title:"この週を再度開いて編集する", week_lock_title:"この週をロックする", week_close_title:"この週のセッションを終了する", confirm_unlock_week:"第{0}週を再度開いて編集・セットの確定をしますか？", confirm_week_close:"第{0}週のセッションを終了しますか？",
     chart_btn_title:"重量の推移を見る", chart_title:"推移：{0}", chart_none:"この種目にはまだ重量が入力されていません。", chart_legend:"● 完了  ○ 未確認",
     add_next_week_btn:"＋ 来週を追加", next_week_exists:"来週はすでに追加されています。", confirm_add_week_early:"{0} の週をすべてのワークアウトに追加しますか？チェックはリセットされます。",
     settings_pad:"数字キーパッド", pad_on:"🔢 OVERBOLT", pad_off:"📱 スマホ",
@@ -2355,6 +2368,7 @@ var TRANSLATIONS = {
     settings_language:"언어",
     settings_warmup_min:"준비운동 시간(분)",
     settings_weeks:"주차 관리", weeks_auto:"🔄 자동", weeks_manual:"✋ 수동",
+    week_unlock_title:"이 주를 다시 열어 수정", week_lock_title:"이 주 잠그기", week_close_title:"이 주의 세션 종료", confirm_unlock_week:"{0}주차를 다시 열어 수정하고 세트를 확인할까요?", confirm_week_close:"{0}주차 세션을 종료할까요?",
     chart_btn_title:"무게 변화 보기", chart_title:"변화: {0}", chart_none:"이 운동에는 아직 입력된 무게가 없습니다.", chart_legend:"● 완료  ○ 미확인",
     add_next_week_btn:"＋ 다음 주 추가", next_week_exists:"다음 주가 이미 추가되었습니다.", confirm_add_week_early:"{0} 주를 모든 운동에 추가할까요? 체크가 초기화됩니다.",
     settings_pad:"숫자 키패드", pad_on:"🔢 OVERBOLT", pad_off:"📱 휴대폰",
@@ -2426,6 +2440,7 @@ var TRANSLATIONS = {
     settings_language:"Dil",
     settings_warmup_min:"Isınma süresi (dakika)",
     settings_weeks:"Hafta yönetimi", weeks_auto:"🔄 Otomatik", weeks_manual:"✋ Manuel",
+    week_unlock_title:"Düzenlemek için bu haftayı yeniden aç", week_lock_title:"Bu haftayı kilitle", week_close_title:"Bu haftanın antrenmanını bitir", confirm_unlock_week:"{0}. haftayı düzenlemek ve setleri onaylamak için yeniden açılsın mı?", confirm_week_close:"{0}. haftanın antrenmanı bitirilsin mi?",
     chart_btn_title:"Ağırlık gelişimini gör", chart_title:"Gelişim: {0}", chart_none:"Bu egzersiz için henüz ağırlık girilmedi.", chart_legend:"● tamam  ○ onaysız",
     add_next_week_btn:"＋ Gelecek haftayı ekle", next_week_exists:"Gelecek hafta zaten eklendi.", confirm_add_week_early:"{0} haftası tüm antrenmanlara eklensin mi? İşaretler sıfırlanır.",
     settings_pad:"Sayı tuş takımı", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefon",
@@ -2497,6 +2512,7 @@ var TRANSLATIONS = {
     settings_language:"Język",
     settings_warmup_min:"Czas rozgrzewki (minuty)",
     settings_weeks:"Zarządzanie tygodniami", weeks_auto:"🔄 Automatyczne", weeks_manual:"✋ Ręczne",
+    week_unlock_title:"Otwórz ponownie ten tydzień, aby go edytować", week_lock_title:"Zablokuj ten tydzień", week_close_title:"Zakończ trening z tego tygodnia", confirm_unlock_week:"Otworzyć ponownie tydzień {0}, aby go edytować i zatwierdzać serie?", confirm_week_close:"Zakończyć trening z tygodnia {0}?",
     chart_btn_title:"Zobacz postęp obciążeń", chart_title:"Postęp: {0}", chart_none:"Brak wpisanego obciążenia dla tego ćwiczenia.", chart_legend:"● wykonana  ○ niezatwierdzona",
     add_next_week_btn:"＋ Dodaj następny tydzień", next_week_exists:"Następny tydzień został już dodany.", confirm_add_week_early:"Dodać tydzień od {0} do wszystkich treningów? Zaznaczenia zostaną wyzerowane.",
     settings_pad:"Klawiatura numeryczna", pad_on:"🔢 OVERBOLT", pad_off:"📱 Telefon",
@@ -2568,6 +2584,7 @@ var TRANSLATIONS = {
     settings_language:"اللغة",
     settings_warmup_min:"مدة الإحماء (بالدقائق)",
     settings_weeks:"إدارة الأسابيع", weeks_auto:"🔄 تلقائي", weeks_manual:"✋ يدوي",
+    week_unlock_title:"إعادة فتح هذا الأسبوع لتعديله", week_lock_title:"قفل هذا الأسبوع", week_close_title:"إنهاء حصة هذا الأسبوع", confirm_unlock_week:"إعادة فتح الأسبوع {0} لتعديله وتأكيد المجموعات؟", confirm_week_close:"إنهاء حصة الأسبوع {0}؟",
     chart_btn_title:"عرض تطور الأوزان", chart_title:"التطور: {0}", chart_none:"لم يتم إدخال وزن لهذا التمرين بعد.", chart_legend:"● مُنجزة  ○ غير مؤكدة",
     add_next_week_btn:"＋ إضافة الأسبوع التالي", next_week_exists:"تمت إضافة الأسبوع التالي بالفعل.", confirm_add_week_early:"إضافة أسبوع {0} إلى كل التمارين؟ ستُعاد العلامات إلى الصفر.",
     settings_pad:"لوحة الأرقام", pad_on:"🔢 OVERBOLT", pad_off:"📱 الهاتف",
@@ -2640,6 +2657,7 @@ var TRANSLATIONS = {
     settings_language:"Language",
     settings_warmup_min:"Warm-up duration (minutes)",
     settings_weeks:"Week management", weeks_auto:"🔄 Automatic", weeks_manual:"✋ Manual",
+    week_unlock_title:"Reopen this week to edit it", week_lock_title:"Lock this week", week_close_title:"Close this week's session", confirm_unlock_week:"Reopen week {0} so you can edit it and validate its sets?", confirm_week_close:"Close the session of week {0}?",
     chart_btn_title:"See weight progress", chart_title:"Progress: {0}", chart_none:"No weight entered for this exercise yet.", chart_legend:"● done  ○ not validated",
     add_next_week_btn:"＋ Add next week", next_week_exists:"Next week has already been added.", confirm_add_week_early:"Add the week of {0} to all workouts? Checkmarks will be reset.",
     settings_pad:"Number keypad", pad_on:"🔢 OVERBOLT", pad_off:"📱 Phone",
@@ -2714,6 +2732,7 @@ var TRANSLATIONS = {
     settings_language:"भाषा",
     settings_warmup_min:"वार्म-अप अवधि (मिनट)",
     settings_weeks:"सप्ताह प्रबंधन", weeks_auto:"🔄 स्वचालित", weeks_manual:"✋ मैन्युअल",
+    week_unlock_title:"संपादित करने के लिए इस सप्ताह को फिर से खोलें", week_lock_title:"इस सप्ताह को लॉक करें", week_close_title:"इस सप्ताह का सत्र समाप्त करें", confirm_unlock_week:"सप्ताह {0} को संपादित करने और सेट पुष्ट करने के लिए फिर से खोलें?", confirm_week_close:"सप्ताह {0} का सत्र समाप्त करें?",
     chart_btn_title:"वज़न की प्रगति देखें", chart_title:"प्रगति: {0}", chart_none:"इस अभ्यास के लिए अभी कोई वज़न दर्ज नहीं है।", chart_legend:"● पूर्ण  ○ अपुष्ट",
     add_next_week_btn:"＋ अगला सप्ताह जोड़ें", next_week_exists:"अगला सप्ताह पहले ही जोड़ा जा चुका है।", confirm_add_week_early:"{0} वाला सप्ताह सभी सत्रों में जोड़ें? टिक रीसेट हो जाएँगे।",
     settings_pad:"संख्या कीपैड", pad_on:"🔢 OVERBOLT", pad_off:"📱 फ़ोन",
@@ -2785,6 +2804,7 @@ var TRANSLATIONS = {
     settings_language:"Bahasa",
     settings_warmup_min:"Durasi pemanasan (menit)",
     settings_weeks:"Pengelolaan minggu", weeks_auto:"🔄 Otomatis", weeks_manual:"✋ Manual",
+    week_unlock_title:"Buka kembali minggu ini untuk diedit", week_lock_title:"Kunci minggu ini", week_close_title:"Akhiri sesi minggu ini", confirm_unlock_week:"Buka kembali minggu {0} agar bisa diedit dan set divalidasi?", confirm_week_close:"Akhiri sesi minggu {0}?",
     chart_btn_title:"Lihat perkembangan beban", chart_title:"Perkembangan: {0}", chart_none:"Belum ada beban yang dicatat untuk latihan ini.", chart_legend:"● selesai  ○ belum divalidasi",
     add_next_week_btn:"＋ Tambah minggu berikutnya", next_week_exists:"Minggu berikutnya sudah ditambahkan.", confirm_add_week_early:"Tambahkan minggu {0} ke semua latihan? Centang akan direset.",
     settings_pad:"Keypad angka", pad_on:"🔢 OVERBOLT", pad_off:"📱 Ponsel",
@@ -3543,7 +3563,15 @@ function renderSeriesList(){
       var weekEndDate = new Date(week.startDate);
       weekEndDate.setDate(weekEndDate.getDate() + 6);
       var weekRangeLabel = formatShortDate(week.startDate) + " - " + formatShortDate(weekEndDate.toISOString());
-      html += '<div class="week-pill'+(isBestWeek?' week-pill-best':'')+'"><span>'+bestBadge+t("week_prefix")+' '+isoWeekNumber(week.startDate)+' <em class="week-year">'+new Date(week.startDate).getFullYear()+'</em> · '+weekRangeLabel+oldNameInline+'</span><button data-role="week-del" data-week="'+wi+'" title="'+t("delete_week_title")+'">✕</button></div>';
+      var isLastWeek = (wi === data.weeks.length - 1);
+      var pastBtns = '';
+      if(!isLastWeek){
+        // semaine passée : cadenas pour la rouvrir (valider les séries restantes) et, si la séance est restée
+        // ouverte, bouton pour la clôturer
+        pastBtns += '<button class="wk-lock'+(week.locked?'':' open')+'" data-role="week-lock" data-week="'+wi+'" title="'+t(week.locked?'week_unlock_title':'week_lock_title')+'">'+(week.locked?'🔒':'🔓')+'</button>';
+        if(week.session && week.session.startAt && !week.session.endAt) pastBtns += '<button class="wk-close" data-role="week-close" data-week="'+wi+'" title="'+t("week_close_title")+'">🏁</button>';
+      }
+      html += '<div class="week-pill'+(isBestWeek?' week-pill-best':'')+((!isLastWeek && !week.locked)?' week-pill-open':'')+'"><span>'+bestBadge+t("week_prefix")+' '+isoWeekNumber(week.startDate)+' <em class="week-year">'+new Date(week.startDate).getFullYear()+'</em> · '+weekRangeLabel+oldNameInline+'</span>'+pastBtns+'<button data-role="week-del" data-week="'+wi+'" title="'+t("delete_week_title")+'">✕</button></div>';
       html += '<div class="week-group-cards">';
       row.forEach(function(serie, si){
         var cardDoneClass = serie.validated ? "serie-done" : "";
@@ -3570,9 +3598,9 @@ function renderSeriesList(){
       });
       if(!week.locked){
         html += '<div class="serie-card add-serie-card">' +
-                  '<button class="as-add" data-role="add-serie" data-exoid="'+exo.id+'" title="'+t("add_serie_title")+'">+</button>' +
+                  '<button class="as-add" data-role="add-serie" data-week="'+wi+'" data-exoid="'+exo.id+'" title="'+t("add_serie_title")+'">+</button>' +
                   '<span class="as-sep"></span>' +
-                  '<button class="as-remove" data-role="remove-serie" data-exoid="'+exo.id+'" title="'+t("remove_serie_title")+'"'+(row.length<=1?' disabled':'')+'>−</button>' +
+                  '<button class="as-remove" data-role="remove-serie" data-week="'+wi+'" data-exoid="'+exo.id+'" title="'+t("remove_serie_title")+'"'+(row.length<=1?' disabled':'')+'>−</button>' +
                 '</div>';
       }
       html += '</div></div>';
@@ -4302,9 +4330,9 @@ document.addEventListener("click", function(e){
     // série (peu importe laquelle) si ce n'est pas déjà fait ; il s'arrête via
     // "FIN DE SÉANCE" ou automatiquement une fois la toute dernière série
     // (dernier exercice, dernière semaine en cours) validée.
-    if(serie.validated){
+    if(serie.validated && w === data.weeks.length - 1){
       week.session.lastActivityAt = new Date().toISOString();
-      if(w === data.weeks.length - 1) ensureSessionStarted();
+      ensureSessionStarted();
     }
     if(serie.validated && w === data.weeks.length - 1) syncBestAcrossDays(); // propage la meilleure valeur aux autres séances
     saveState();
@@ -4319,7 +4347,7 @@ document.addEventListener("click", function(e){
     }
     refreshTrendClasses(w, exoId);
     refreshBestWeekBadge(exoId);
-    if(serie.validated){
+    if(serie.validated && w === data.weeks.length - 1){ // pas de chrono de repos en clôturant une semaine passée
       var restSeconds;
       if(s === rowEntry.series.length - 1){
         var exoObj = data.exercises.filter(function(e){ return e.id===exoId; })[0];
@@ -4396,8 +4424,8 @@ document.addEventListener("click", function(e){
     var exoToReset = data.exercises[eriReset];
     if(!exoToReset) return;
     if(confirm(tf("confirm_reset_exo", exoToReset.name))){
-      data.weeks.forEach(function(week){
-        if(week.locked) return; // l'historique des semaines passées n'est jamais modifié
+      data.weeks.forEach(function(week, wk){
+        if(week.locked || wk !== data.weeks.length - 1) return; // l'historique (même rouvert) n'est jamais effacé : semaine en cours uniquement
         var rowEntry = getWeekRow(week, exoToReset.id);
         if(rowEntry) rowEntry.series = rowEntry.series.map(function(){ return defaultSerie(); });
       });
@@ -4422,8 +4450,9 @@ document.addEventListener("click", function(e){
 
   if(role === "add-serie"){
     var addExoId = elT.getAttribute("data-exoid");
-    data.weeks.forEach(function(week){
-      if(week.locked) return; // ne jamais modifier une semaine passée
+    var addW = +elT.getAttribute("data-week");
+    data.weeks.forEach(function(week, wk){
+      if(week.locked || wk !== addW) return; // uniquement la semaine dont on a touché le +
       var rowEntry = getWeekRow(week, addExoId);
       if(rowEntry){
         var s = defaultSerie();
@@ -4446,8 +4475,9 @@ document.addEventListener("click", function(e){
     var rmExoId = elT.getAttribute("data-exoid");
     if(elT.disabled) return;
     if(!confirm(t("confirm_remove_last_serie"))) return;
-    data.weeks.forEach(function(week){
-      if(week.locked) return; // ne jamais modifier une semaine passée
+    var rmW = +elT.getAttribute("data-week");
+    data.weeks.forEach(function(week, wk){
+      if(week.locked || wk !== rmW) return; // uniquement la semaine dont on a touché le −
       var rowEntry = getWeekRow(week, rmExoId);
       if(rowEntry && rowEntry.series.length > 1) rowEntry.series.pop();
     });
@@ -4573,6 +4603,32 @@ document.addEventListener("click", function(e){
     return;
   }
 
+  if(role === "week-lock"){
+    var lw = +elT.getAttribute("data-week"), lweek = data.weeks[lw];
+    if(!lweek || lw === data.weeks.length - 1) return;
+    if(lweek.locked && !confirm(tf("confirm_unlock_week", isoWeekNumber(lweek.startDate)))) return;
+    lweek.locked = !lweek.locked;
+    saveState();
+    renderSeriesList();
+    return;
+  }
+  if(role === "week-close"){
+    var cw = +elT.getAttribute("data-week"), cweek = data.weeks[cw];
+    if(!cweek || cw === data.weeks.length - 1 || !cweek.session || !cweek.session.startAt || cweek.session.endAt) return;
+    if(!confirm(tf("confirm_week_close", isoWeekNumber(cweek.startDate)))) return;
+    var cHas = cweek.rows.some(function(r){ return r.series.some(function(x){ return !!x.validated; }); });
+    if(cHas){
+      // fin = dernière activité enregistrée (jamais "maintenant" : on ne gonfle pas la durée d'une séance passée)
+      cweek.session.endAt = cweek.session.lastActivityAt || cweek.session.startAt;
+    } else {
+      cweek.session.startAt = null; cweek.session.endAt = null; // rien validé : comme si elle n'avait jamais commencé
+    }
+    saveState();
+    renderSeriesList();
+    renderDayPills();
+    renderBanners();
+    return;
+  }
   if(role === "week-del"){
     var wi = +elT.getAttribute("data-week");
     if(data.weeks.length <= 1){ alert(t("need_one_week_alert")); return; }
