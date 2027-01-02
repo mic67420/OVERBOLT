@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.77</title>
+<title>OVERBOLT | NO BS v3.78</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -911,7 +911,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.77</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.78</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -5189,11 +5189,16 @@ function chartCollect(exo){
     var ok = true, items = [];
     row.series.forEach(function(x){
       var c = parseFloat(String(x.charge).replace(",", ".")), r = parseFloat(String(x.reps).replace(",", "."));
-      if(isNaN(c) || isNaN(r) || !x.validated){ ok = false; return; }
-      items.push({c:c, r:r});
+      if(isNaN(r) || !x.validated){ ok = false; return; }
+      items.push({c:(isNaN(c) ? null : c), r:r});
     });
     if(ok) good.push({week:week, items:items});
   });
+  // Poids du corps : aucune charge renseignée (ou 0) sur tout l'historique → graphique des répétitions seul.
+  // Sinon une série sans charge est une erreur de saisie : la semaine est ignorée.
+  var bw = good.length > 0 && good.every(function(q){ return q.items.every(function(x){ return !x.c; }); });
+  if(!bw) good = good.filter(function(q){ return q.items.every(function(x){ return x.c !== null; }); });
+  good.bw = bw;
   return good;
 }
 function chartFmt(v){ return String(Math.round(v * 100) / 100); }
@@ -5216,7 +5221,7 @@ function chartTicks(vals, Y){
 function openExoChart(ei){
   var data = currentData(), exo = data.exercises[ei];
   if(!exo) return;
-  var good = chartCollect(exo);
+  var good = chartCollect(exo), bw = !!good.bw;
   document.getElementById("chartTitle").textContent = tf("chart_title", exo.name);
   chartModal.classList.add("open"); // ouvert AVANT de dessiner : on mesure la largeur disponible
   var wrap = document.getElementById("chartSvgWrap");
@@ -5227,8 +5232,9 @@ function openExoChart(ei){
   // L'axe vertical (graduations) reste fixe à gauche ; seules les semaines défilent horizontalement.
   // Ouverture : tout dézoomé (toutes les semaines visibles). Zoom / dézoom horizontal à deux doigts (pincer).
   // Les noms de semaine et la taille des points s'adaptent au niveau de zoom.
-  var H = 296, L = 38, RP = 8, MINPT = 9;
-  var T1 = 26, H1 = 120, T2 = 186, H2 = 70;
+  var L = 38, RP = 8, MINPT = 9;
+  var T1 = 26, H1 = bw ? 190 : 120, T2 = 186, H2 = 70;
+  var BOT = bw ? T1 + H1 : T2 + H2, H = BOT + 40;               // BOT = ligne des noms de semaine
   var nk = good.length, nmax = 1;
   good.forEach(function(q){ if(q.items.length > nmax) nmax = q.items.length; });
   var availW = Math.max(120, (wrap.clientWidth || 320) - L - RP);
@@ -5236,14 +5242,15 @@ function openExoChart(ei){
   var minW = Math.min(defW, availW / nk);                       // dézoom max : tout tient à l'écran
   var maxW = Math.max(defW, nmax * 40 + 10);            // zoom max
   var allR = [], allK = [];
-  good.forEach(function(q){ q.items.forEach(function(x){ allR.push(x.r); allK.push(x.c); }); });
-  var YR = chartScale(allR, T1, H1), YK = chartScale(allK, T2, H2);
-  var tR = chartTicks(allR, YR), tK = chartTicks(allK, YK);
+  good.forEach(function(q){ q.items.forEach(function(x){ allR.push(x.r); if(!bw) allK.push(x.c); }); });
+  var YR = chartScale(allR, T1, H1), YK = bw ? null : chartScale(allK, T2, H2);
+  var tR = chartTicks(allR, YR), tK = bw ? [] : chartTicks(allK, YK);
   // axe fixe (gauche)
   var ga = '<svg width="'+L+'" height="'+H+'" viewBox="0 0 '+L+' '+H+'" aria-hidden="true">';
   ga += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text><text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>';
+  if(bw) ga = ga.replace('<text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>', '');
   tR.concat(tK).forEach(function(q){ if(q.label) ga += '<text class="ch-txt" x="'+(L-5)+'" y="'+(q.y+3)+'" text-anchor="end" style="font-weight:700">'+chartFmt(q.v)+'</text>'; });
-  ga += '<line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T1+'" y2="'+(T1+H1)+'"/><line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T2+'" y2="'+(T2+H2)+'"/></svg>';
+  ga += '<line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T1+'" y2="'+(T1+H1)+'"/>'+(bw ? '' : '<line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T2+'" y2="'+(T2+H2)+'"/>')+'</svg>';
   wrap.innerHTML = ga + '<div class="ch-scroll" id="chScroll"></div>';
   var sc = document.getElementById("chScroll"), colW = minW;   // ouverture : tout dézoomé, toutes les semaines à l'écran
   function clampW(w){ return Math.max(minW, Math.min(maxW, w)); }
@@ -5254,26 +5261,27 @@ function openExoChart(ei){
     var gstep = colW >= 6 ? 1 : Math.ceil(6 / colW);
     var ps = colW / nmax, rr = Math.max(1.3, Math.min(3.6, ps / 2.4)), rk = rr * 0.85;
     var g = '<svg width="'+SW+'" height="'+H+'" viewBox="0 0 '+SW+' '+H+'" role="img">';
-    for(var k = 0; k <= nk; k++){ if((nk - k) % gstep === 0 || k === 0) g += '<line class="ch-grid ch-vgrid" x1="'+(colW * k)+'" x2="'+(colW * k)+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
+    for(var k = 0; k <= nk; k++){ if((nk - k) % gstep === 0 || k === 0) g += '<line class="ch-grid ch-vgrid" x1="'+(colW * k)+'" x2="'+(colW * k)+'" y1="'+T1+'" y2="'+BOT+'"/>'; }
     tR.concat(tK).forEach(function(q){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+q.y+'" y2="'+q.y+'"/>'; });
-    g += '<line class="ch-axis" x1="0" x2="'+PW+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
+    g += '<line class="ch-axis" x1="0" x2="'+PW+'" y1="'+BOT+'" y2="'+BOT+'"/>';
     var pr = [], pk = [];
     good.forEach(function(q, k){
       q.items.forEach(function(x, j){
         var px = colW * k + colW * (j + 0.5) / q.items.length;
-        pr.push({x:px, y:YR(x.r)}); pk.push({x:px, y:YK(x.c)});
+        pr.push({x:px, y:YR(x.r)}); if(!bw) pk.push({x:px, y:YK(x.c)});
       });
     });
     g += '<polyline class="ch-line ch-line-r" points="'+pr.map(function(p){ return p.x+","+p.y; }).join(" ")+'"/>';
-    g += '<polyline class="ch-line ch-line-k" points="'+pk.map(function(p){ return p.x+","+p.y; }).join(" ")+'"/>';
+    if(!bw) g += '<polyline class="ch-line ch-line-k" points="'+pk.map(function(p){ return p.x+","+p.y; }).join(" ")+'"/>';
     pr.forEach(function(p, i){
-      g += '<circle class="ch-pt ch-pt-r" cx="'+p.x+'" cy="'+p.y+'" r="'+rr+'"/><circle class="ch-pt ch-pt-k" cx="'+pk[i].x+'" cy="'+pk[i].y+'" r="'+rk+'"/>';
+      g += '<circle class="ch-pt ch-pt-r" cx="'+p.x+'" cy="'+p.y+'" r="'+(bw ? rr * 1.15 : rr)+'"/>';
+      if(!bw) g += '<circle class="ch-pt ch-pt-k" cx="'+pk[i].x+'" cy="'+pk[i].y+'" r="'+rk+'"/>';
     });
     good.forEach(function(q, k){
       if((nk - 1 - k) % lstep !== 0) return;
       var lab = t("week_prefix") + isoWeekNumber(q.week.startDate), cx = colW * (k + 0.5);
-      if(vert) g += '<text class="ch-txt" transform="translate('+(cx + 3.5)+' '+(T2+H2+6)+') rotate(-90)" text-anchor="end">'+lab+'</text>';
-      else g += '<text class="ch-txt" x="'+cx+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+lab+'</text>';
+      if(vert) g += '<text class="ch-txt" transform="translate('+(cx + 3.5)+' '+(BOT+6)+') rotate(-90)" text-anchor="end">'+lab+'</text>';
+      else g += '<text class="ch-txt" x="'+cx+'" y="'+(BOT+14)+'" text-anchor="middle">'+lab+'</text>';
     });
     sc.innerHTML = g + '</svg>';
   }
