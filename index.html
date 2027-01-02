@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.74</title>
+<title>OVERBOLT | NO BS v3.75</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -910,7 +910,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.74</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.75</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -5176,10 +5176,12 @@ function fillArchivedPanel(idx){
 var chartModal = document.getElementById("chartModal");
 // Une semaine = une colonne, uniquement si TOUTES ses séries sont cochées avec charge et répétitions renseignées.
 // Sinon (semaine absente, incomplète ou erronée) elle est ignorée.
+// Chaque semaine est découpée en autant de points que de séries : UNE seule courbe de répétitions et UNE seule
+// courbe de charges, qui suivent les séries dans l'ordre (série 1, 2, 3… puis semaine suivante).
 // Uniquement les lignes PROPRES à cet exercice : les semaines copiées d'un exercice remplacé
 // (étiquetées de son ancien nom) ne sont jamais prises en compte.
 function chartCollect(exo){
-  var data = currentData(), list = [];
+  var data = currentData(), good = [];
   data.weeks.forEach(function(week){
     var row = getWeekRow(week, exo.id);
     if(!row || !row.series || !row.series.length || row.nameAtTime) return;
@@ -5189,86 +5191,77 @@ function chartCollect(exo){
       if(isNaN(c) || isNaN(r) || !x.validated){ ok = false; return; }
       items.push({c:c, r:r});
     });
-    var max = null, reps = null;
-    if(ok){
-      max = Math.max.apply(null, items.map(function(q){ return q.c; }));
-      items.forEach(function(q){ if(q.c === max && (reps === null || q.r > reps)) reps = q.r; });
-    }
-    list.push({week:week, ok:ok, v:max, reps:reps});
+    if(ok) good.push({week:week, items:items});
   });
-  return list;
-}
-function chartNice(min, max){
-  if(max === min){ min -= 2; max += 2; }
-  var span = max - min, step = Math.pow(10, Math.floor(Math.log10(span / 4)));
-  [1, 2, 2.5, 5, 10].some(function(m){ if(span / (step * m) <= 5){ step = step * m; return true; } return false; });
-  return {min: Math.floor(min / step) * step, max: Math.ceil(max / step) * step, step: step};
+  return good;
 }
 function chartFmt(v){ return String(Math.round(v * 100) / 100); }
+// échelle verticale avec marge ; graduations = valeur de chaque point (trait horizontal en fond)
+function chartScale(vals, T, Hh){
+  var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  var pad = Math.max((mx - mn) * 0.18, mx === mn ? 1.5 : 0.8);
+  mn -= pad; mx += pad;
+  return function(v){ return T + Hh * (1 - (v - mn) / (mx - mn)); };
+}
+function chartTicks(vals, Y){
+  var out = [], last = 1e9;
+  vals.filter(function(v, i){ return vals.indexOf(v) === i; }).sort(function(a, b){ return b - a; }).forEach(function(v){
+    var y = Y(v), lab = Math.abs(y - last) > 11;
+    if(lab) last = y;
+    out.push({v:v, y:y, label:lab});
+  });
+  return out;
+}
 function openExoChart(ei){
   var data = currentData(), exo = data.exercises[ei];
   if(!exo) return;
-  var list = chartCollect(exo), good = list.filter(function(q){ return q.ok; });
+  var good = chartCollect(exo);
   document.getElementById("chartTitle").textContent = tf("chart_title", exo.name);
   chartModal.classList.add("open"); // ouvert AVANT de dessiner : on mesure la largeur disponible
   var wrap = document.getElementById("chartSvgWrap");
   if(!good.length){
     wrap.innerHTML = '<div class="ch-info">'+t("chart_none")+'</div>';
-  } else {
-    // L'axe vertical (graduations) reste fixe à gauche ; seules les semaines défilent horizontalement.
-    // Toutes les semaines ont leur nom ; si elles ne tiennent pas, on fait défiler (départ : semaines récentes à droite).
-    var H = 282, L = 38, RP = 8, MINCOL = 31;
-    var T1 = 26, H1 = 136, T2 = 206, H2 = 50;
-    // une colonne par semaine ENTIÈREMENT cochée et complète ; toute autre semaine (absente, incomplète, erronée) est ignorée
-    good.forEach(function(q, i){ q.k = i; });
-    var nk = good.length;
-    var availW = Math.max(120, (wrap.clientWidth || 320) - L - RP);
-    var colW = Math.max(MINCOL, availW / nk), PW = colW * nk, SW = PW + RP;
-    var repsVals = good.map(function(q){ return q.reps; }), kgVals = good.map(function(q){ return q.v; });
-    var sr = chartNice(Math.max(0, Math.min.apply(null, repsVals) - 1), Math.max.apply(null, repsVals) + 1);
-    var sk = chartNice(Math.min.apply(null, kgVals), Math.max.apply(null, kgVals));
-    function XK(k){ return colW * (k + 0.5); }
-    function YR(v){ return T1 + H1 - H1 * (v - sr.min) / (sr.max - sr.min); }
-    function YK(v){ return T2 + H2 - H2 * (v - sk.min) / (sk.max - sk.min); }
-    // axe fixe (gauche)
-    var ga = '<svg width="'+L+'" height="'+H+'" viewBox="0 0 '+L+' '+H+'" aria-hidden="true">';
-    ga += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text><text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>';
-    for(var y = sr.min; y <= sr.max + 1e-9; y += sr.step){
-      ga += '<text class="ch-txt" x="'+(L-5)+'" y="'+(YR(y)+3)+'" text-anchor="end">'+chartFmt(y)+'</text>';
-    }
-    [sk.min, sk.max].forEach(function(v){ ga += '<text class="ch-txt" x="'+(L-5)+'" y="'+(YK(v)+3)+'" text-anchor="end">'+chartFmt(v)+'</text>'; });
-    ga += '<line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T1+'" y2="'+(T1+H1)+'"/><line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T2+'" y2="'+(T2+H2)+'"/></svg>';
-    // zone qui défile
-    var g = '<svg width="'+SW+'" height="'+H+'" viewBox="0 0 '+SW+' '+H+'" role="img">';
-    for(var k = 0; k <= nk; k++){ g += '<line class="ch-grid ch-vgrid" x1="'+(colW * k)+'" x2="'+(colW * k)+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
-    for(var y2 = sr.min; y2 <= sr.max + 1e-9; y2 += sr.step){
-      g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+YR(y2)+'" y2="'+YR(y2)+'"/>';
-    }
-    [sk.min, sk.max].forEach(function(v){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+YK(v)+'" y2="'+YK(v)+'"/>'; });
-    g += '<line class="ch-axis" x1="0" x2="'+PW+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
-    // courbes : interrompues devant une colonne grisée
-    var segs = [], cur = [];
-    good.forEach(function(q){
-      if(cur.length && q.k !== cur[cur.length - 1].k + 1){ segs.push(cur); cur = []; }
-      cur.push(q);
-    });
-    segs.push(cur);
-    segs.forEach(function(sg){
-      if(sg.length < 2) return;
-      g += '<polyline class="ch-line ch-line-r" points="'+sg.map(function(q){ return XK(q.k)+","+YR(q.reps); }).join(" ")+'"/>';
-      g += '<polyline class="ch-line ch-line-k" points="'+sg.map(function(q){ return XK(q.k)+","+YK(q.v); }).join(" ")+'"/>';
-    });
-    good.forEach(function(q){
-      g += '<circle class="ch-pt ch-pt-r" cx="'+XK(q.k)+'" cy="'+YR(q.reps)+'" r="5"/><circle class="ch-pt ch-pt-k" cx="'+XK(q.k)+'" cy="'+YK(q.v)+'" r="3.6"/>';
-    });
-    // nom de CHAQUE semaine affichée (même grisée), centré sous sa colonne
-    good.forEach(function(q){
-      g += '<text class="ch-txt" x="'+XK(q.k)+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(q.week.startDate)+'</text>';
-    });
-    wrap.innerHTML = ga + '<div class="ch-scroll" id="chScroll">' + g + '</svg></div>';
-    var sc = document.getElementById("chScroll");
-    sc.scrollLeft = sc.scrollWidth; // départ : semaines récentes visibles, on fait défiler vers la gauche pour l'historique
+    return;
   }
+  // L'axe vertical (graduations) reste fixe à gauche ; seules les semaines défilent horizontalement.
+  // Départ : semaines récentes à droite, on fait défiler vers la gauche pour l'historique.
+  var H = 282, L = 38, RP = 8, MINPT = 9;
+  var T1 = 26, H1 = 120, T2 = 186, H2 = 70;
+  var nk = good.length, nmax = 1;
+  good.forEach(function(q){ if(q.items.length > nmax) nmax = q.items.length; });
+  var availW = Math.max(120, (wrap.clientWidth || 320) - L - RP);
+  var colW = Math.max(availW / nk, nmax * MINPT + 6, 30), PW = colW * nk, SW = PW + RP;
+  var allR = [], allK = [];
+  good.forEach(function(q){ q.items.forEach(function(x){ allR.push(x.r); allK.push(x.c); }); });
+  var YR = chartScale(allR, T1, H1), YK = chartScale(allK, T2, H2);
+  var tR = chartTicks(allR, YR), tK = chartTicks(allK, YK);
+  var pts = [];
+  good.forEach(function(q, k){
+    q.items.forEach(function(x, j){ pts.push({x: colW * k + colW * (j + 0.5) / q.items.length, r:x.r, c:x.c}); });
+  });
+  // axe fixe (gauche)
+  var ga = '<svg width="'+L+'" height="'+H+'" viewBox="0 0 '+L+' '+H+'" aria-hidden="true">';
+  ga += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text><text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>';
+  tR.concat(tK).forEach(function(q){ if(q.label) ga += '<text class="ch-txt" x="'+(L-5)+'" y="'+(q.y+3)+'" text-anchor="end" style="font-weight:700">'+chartFmt(q.v)+'</text>'; });
+  ga += '<line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T1+'" y2="'+(T1+H1)+'"/><line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T2+'" y2="'+(T2+H2)+'"/></svg>';
+  // zone qui défile
+  var g = '<svg width="'+SW+'" height="'+H+'" viewBox="0 0 '+SW+' '+H+'" role="img">';
+  for(var k = 0; k <= nk; k++){ g += '<line class="ch-grid ch-vgrid" x1="'+(colW * k)+'" x2="'+(colW * k)+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
+  tR.forEach(function(q){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+q.y+'" y2="'+q.y+'"/>'; });
+  tK.forEach(function(q){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+q.y+'" y2="'+q.y+'"/>'; });
+  g += '<line class="ch-axis" x1="0" x2="'+PW+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
+  g += '<polyline class="ch-line ch-line-r" points="'+pts.map(function(p){ return p.x+","+YR(p.r); }).join(" ")+'"/>';
+  g += '<polyline class="ch-line ch-line-k" points="'+pts.map(function(p){ return p.x+","+YK(p.c); }).join(" ")+'"/>';
+  pts.forEach(function(p){
+    g += '<circle class="ch-pt ch-pt-r" cx="'+p.x+'" cy="'+YR(p.r)+'" r="3.6"/><circle class="ch-pt ch-pt-k" cx="'+p.x+'" cy="'+YK(p.c)+'" r="3"/>';
+  });
+  // nom de chaque semaine affichée, centré sous sa colonne
+  good.forEach(function(q, k){
+    g += '<text class="ch-txt" x="'+(colW * (k + 0.5))+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(q.week.startDate)+'</text>';
+  });
+  wrap.innerHTML = ga + '<div class="ch-scroll" id="chScroll">' + g + '</svg></div>';
+  var sc = document.getElementById("chScroll");
+  sc.scrollLeft = sc.scrollWidth;
 }
 document.getElementById("chartClose").addEventListener("click", function(){ chartModal.classList.remove("open"); markModalClosed(); });
 chartModal.addEventListener("click", function(e){ if(e.target === chartModal){ chartModal.classList.remove("open"); markModalClosed(); } });
