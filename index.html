@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.78</title>
+<title>OVERBOLT | NO BS v3.79</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -309,6 +309,10 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 /* graphique d'évolution des charges */
 #chartModal .pm-panel{max-width:420px;}
 .ch-box{border:1px solid var(--ink-base);border-radius:12px;background:var(--bg-0);color:var(--ink-base);padding:10px 8px 8px;}
+.ch-export{display:flex;align-items:center;gap:10px;margin-top:10px;border:1px solid var(--ink-base);border-radius:12px;background:var(--bg-0);color:var(--ink-base);padding:8px 10px;}
+.che-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:.72rem;line-height:1.3;}
+.che-txt b{font-size:.8rem;}
+.che-btn{flex:0 0 auto;min-width:92px;border:1px solid var(--ink-base);border-radius:10px;background:var(--valid-soft);color:var(--ink-base);font-family:var(--font-body);font-size:.8rem;font-weight:700;padding:9px 12px;cursor:pointer;}
 #chartSvgWrap{display:flex;align-items:flex-start;}
 .ch-box svg{display:block;flex:0 0 auto;max-width:none;}
 .ch-scroll{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;}
@@ -911,7 +915,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.78</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.79</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -1146,6 +1150,10 @@ html.licensed #licenseGate{ display:none !important; }
   <div class="pm-panel">
     <div class="pm-title" id="chartTitle"></div>
     <div class="ch-box"><div id="chartSvgWrap"></div></div>
+    <div class="ch-export">
+      <div class="che-txt"><b id="cheTitle"></b><span id="cheNote"></span></div>
+      <button class="che-btn" id="chartExport" type="button"></button>
+    </div>
   </div>
 </div>
 
@@ -1707,6 +1715,7 @@ var TRANSLATIONS = {
     section_general:"Général", section_colors:"Couleurs", section_appearance:"Apparence", preview_label:"Aperçu",
     settings_language:"Langue",
     settings_warmup_min:"Temps d'échauffement (minutes)",
+    export_title:"Exporter les données", export_note:"Tout l'historique, toutes séances et tous exercices, en fichier Excel .xlsx prêt pour une analyse par IA.", export_btn:"Exporter", export_done:"Fichier créé ✓",
     settings_weeks:"Gestion des semaines", weeks_auto:"🔄 Automatique", weeks_manual:"✋ Manuel",
     chart_btn_title:"Voir l'évolution des charges", chart_title:"Évolution : {0}", chart_none:"Aucune semaine complète (toutes les séries cochées) pour cet exercice.", chart_legend:"● validée  ○ non validée",
     add_next_week_btn:"＋ Ajouter la semaine suivante", next_week_exists:"La semaine suivante est déjà ajoutée.", confirm_add_week_early:"Ajouter la semaine du {0} à toutes les séances ? Les coches repartent à zéro.",
@@ -1783,6 +1792,7 @@ var TRANSLATIONS = {
     section_general:"General", section_colors:"Colors", section_appearance:"Appearance", preview_label:"Preview",
     settings_language:"Language",
     settings_warmup_min:"Warm-up duration (minutes)",
+    export_title:"Export data", export_note:"Full history, all sessions and exercises, as an Excel .xlsx file ready for AI analysis.", export_btn:"Export", export_done:"File created ✓",
     settings_weeks:"Week management", weeks_auto:"🔄 Automatic", weeks_manual:"✋ Manual",
     chart_btn_title:"See weight progress", chart_title:"Progress: {0}", chart_none:"No complete week yet (all sets ticked) for this exercise.", chart_legend:"● done  ○ not validated",
     add_next_week_btn:"＋ Add next week", next_week_exists:"Next week has already been added.", confirm_add_week_early:"Add the week of {0} to all workouts? Checkmarks will be reset.",
@@ -1857,6 +1867,7 @@ var TRANSLATIONS = {
     settings_title:"Ajustes", settings_theme:"Tema", theme_dark:"🌙 Oscuro", theme_light:"☀️ Claro",
     settings_language:"Idioma",
     settings_warmup_min:"Duración del calentamiento (minutos)",
+    export_title:"Exportar datos", export_note:"Todo el historial, todas las sesiones y ejercicios, en un archivo Excel .xlsx listo para analizar con IA.", export_btn:"Exportar", export_done:"Archivo creado ✓",
     settings_weeks:"Gestión de semanas", weeks_auto:"🔄 Automática", weeks_manual:"✋ Manual",
     chart_btn_title:"Ver la evolución de las cargas", chart_title:"Evolución: {0}", chart_none:"Aún no hay ninguna semana completa (todas las series marcadas) para este ejercicio.", chart_legend:"● validada  ○ sin validar",
     add_next_week_btn:"＋ Añadir la semana siguiente", next_week_exists:"La semana siguiente ya está añadida.", confirm_add_week_early:"¿Añadir la semana del {0} a todos los entrenos? Las marcas se reinician.",
@@ -1928,6 +1939,7 @@ var TRANSLATIONS = {
     settings_title:"Einstellungen", settings_theme:"Design", theme_dark:"🌙 Dunkel", theme_light:"☀️ Hell",
     settings_language:"Sprache",
     settings_warmup_min:"Aufwärmdauer (Minuten)",
+    export_title:"Daten exportieren", export_note:"Gesamter Verlauf, alle Einheiten und Übungen, als Excel-Datei .xlsx, bereit für die KI-Analyse.", export_btn:"Exportieren", export_done:"Datei erstellt ✓",
     settings_weeks:"Wochenverwaltung", weeks_auto:"🔄 Automatisch", weeks_manual:"✋ Manuell",
     chart_btn_title:"Gewichtsverlauf anzeigen", chart_title:"Verlauf: {0}", chart_none:"Noch keine vollständige Woche (alle Sätze abgehakt) für diese Übung.", chart_legend:"● erledigt  ○ nicht bestätigt",
     add_next_week_btn:"＋ Nächste Woche hinzufügen", next_week_exists:"Die nächste Woche wurde bereits hinzugefügt.", confirm_add_week_early:"Woche vom {0} zu allen Einheiten hinzufügen? Die Haken werden zurückgesetzt.",
@@ -1999,6 +2011,7 @@ var TRANSLATIONS = {
     settings_title:"Impostazioni", settings_theme:"Tema", theme_dark:"🌙 Scuro", theme_light:"☀️ Chiaro",
     settings_language:"Lingua",
     settings_warmup_min:"Durata riscaldamento (minuti)",
+    export_title:"Esporta i dati", export_note:"Tutta la cronologia, tutte le sessioni e gli esercizi, in un file Excel .xlsx pronto per l'analisi con IA.", export_btn:"Esporta", export_done:"File creato ✓",
     settings_weeks:"Gestione settimane", weeks_auto:"🔄 Automatica", weeks_manual:"✋ Manuale",
     chart_btn_title:"Vedi l'evoluzione dei carichi", chart_title:"Evoluzione: {0}", chart_none:"Nessuna settimana completa (tutte le serie spuntate) per questo esercizio.", chart_legend:"● validata  ○ non validata",
     add_next_week_btn:"＋ Aggiungi la settimana successiva", next_week_exists:"La settimana successiva è già stata aggiunta.", confirm_add_week_early:"Aggiungere la settimana del {0} a tutti gli allenamenti? Le spunte ripartono da zero.",
@@ -2070,6 +2083,7 @@ var TRANSLATIONS = {
     settings_title:"Настройки", settings_theme:"Тема", theme_dark:"🌙 Тёмная", theme_light:"☀️ Светлая",
     settings_language:"Язык",
     settings_warmup_min:"Длительность разминки (мин)",
+    export_title:"Экспорт данных", export_note:"Вся история, все тренировки и упражнения, в файле Excel .xlsx, готовом для анализа ИИ.", export_btn:"Экспорт", export_done:"Файл создан ✓",
     settings_weeks:"Управление неделями", weeks_auto:"🔄 Автоматически", weeks_manual:"✋ Вручную",
     chart_btn_title:"Показать динамику весов", chart_title:"Динамика: {0}", chart_none:"Для этого упражнения пока нет полной недели (все подходы отмечены).", chart_legend:"● выполнено  ○ не подтверждено",
     add_next_week_btn:"＋ Добавить следующую неделю", next_week_exists:"Следующая неделя уже добавлена.", confirm_add_week_early:"Добавить неделю с {0} во все тренировки? Отметки будут сброшены.",
@@ -2141,6 +2155,7 @@ var TRANSLATIONS = {
     settings_title:"设置", settings_theme:"主题", theme_dark:"🌙 深色", theme_light:"☀️ 浅色",
     settings_language:"语言",
     settings_warmup_min:"热身时长（分钟）",
+    export_title:"导出数据", export_note:"完整历史、所有训练和动作,Excel .xlsx 文件,可直接交给 AI 分析。", export_btn:"导出", export_done:"文件已生成 ✓",
     settings_weeks:"周次管理", weeks_auto:"🔄 自动", weeks_manual:"✋ 手动",
     chart_btn_title:"查看重量变化", chart_title:"进度：{0}", chart_none:"该动作还没有完整的一周（所有组都已勾选）。", chart_legend:"● 已完成  ○ 未确认",
     add_next_week_btn:"＋ 添加下一周", next_week_exists:"下一周已添加。", confirm_add_week_early:"将 {0} 起的一周添加到所有训练？勾选将被重置。",
@@ -2212,6 +2227,7 @@ var TRANSLATIONS = {
     settings_title:"Configurações", settings_theme:"Tema", theme_dark:"🌙 Escuro", theme_light:"☀️ Claro",
     settings_language:"Idioma",
     settings_warmup_min:"Duração do aquecimento (minutos)",
+    export_title:"Exportar dados", export_note:"Todo o histórico, todas as sessões e exercícios, num ficheiro Excel .xlsx pronto para análise por IA.", export_btn:"Exportar", export_done:"Ficheiro criado ✓",
     settings_weeks:"Gestão de semanas", weeks_auto:"🔄 Automática", weeks_manual:"✋ Manual",
     chart_btn_title:"Ver a evolução das cargas", chart_title:"Evolução: {0}", chart_none:"Ainda não há nenhuma semana completa (todas as séries marcadas) para este exercício.", chart_legend:"● validada  ○ não validada",
     add_next_week_btn:"＋ Adicionar a semana seguinte", next_week_exists:"A semana seguinte já foi adicionada.", confirm_add_week_early:"Adicionar a semana de {0} a todos os treinos? As marcações voltam a zero.",
@@ -2283,6 +2299,7 @@ var TRANSLATIONS = {
     settings_title:"設定", settings_theme:"テーマ", theme_dark:"🌙 ダーク", theme_light:"☀️ ライト",
     settings_language:"言語",
     settings_warmup_min:"ウォームアップ時間（分）",
+    export_title:"データを書き出す", export_note:"全履歴・全セッション・全種目を Excel .xlsx ファイルで。AI 分析にそのまま使えます。", export_btn:"書き出し", export_done:"作成しました ✓",
     settings_weeks:"週の管理", weeks_auto:"🔄 自動", weeks_manual:"✋ 手動",
     chart_btn_title:"重量の推移を見る", chart_title:"推移：{0}", chart_none:"この種目にはまだ完了した週（全セットにチェック）がありません。", chart_legend:"● 完了  ○ 未確認",
     add_next_week_btn:"＋ 来週を追加", next_week_exists:"来週はすでに追加されています。", confirm_add_week_early:"{0} の週をすべてのワークアウトに追加しますか？チェックはリセットされます。",
@@ -2354,6 +2371,7 @@ var TRANSLATIONS = {
     settings_title:"설정", settings_theme:"테마", theme_dark:"🌙 다크", theme_light:"☀️ 라이트",
     settings_language:"언어",
     settings_warmup_min:"준비운동 시간(분)",
+    export_title:"데이터 내보내기", export_note:"전체 기록, 모든 세션과 운동을 AI 분석에 바로 쓸 수 있는 Excel .xlsx 파일로.", export_btn:"내보내기", export_done:"파일 생성됨 ✓",
     settings_weeks:"주차 관리", weeks_auto:"🔄 자동", weeks_manual:"✋ 수동",
     chart_btn_title:"무게 변화 보기", chart_title:"변화: {0}", chart_none:"이 운동에는 아직 완료된 주(모든 세트 체크)가 없습니다.", chart_legend:"● 완료  ○ 미확인",
     add_next_week_btn:"＋ 다음 주 추가", next_week_exists:"다음 주가 이미 추가되었습니다.", confirm_add_week_early:"{0} 주를 모든 운동에 추가할까요? 체크가 초기화됩니다.",
@@ -2425,6 +2443,7 @@ var TRANSLATIONS = {
     settings_title:"Ayarlar", settings_theme:"Tema", theme_dark:"🌙 Koyu", theme_light:"☀️ Açık",
     settings_language:"Dil",
     settings_warmup_min:"Isınma süresi (dakika)",
+    export_title:"Verileri dışa aktar", export_note:"Tüm geçmiş, tüm antrenmanlar ve egzersizler, yapay zekâ analizine hazır Excel .xlsx dosyası.", export_btn:"Dışa aktar", export_done:"Dosya oluşturuldu ✓",
     settings_weeks:"Hafta yönetimi", weeks_auto:"🔄 Otomatik", weeks_manual:"✋ Manuel",
     chart_btn_title:"Ağırlık gelişimini gör", chart_title:"Gelişim: {0}", chart_none:"Bu egzersiz için henüz tamamlanmış hafta (tüm setler işaretli) yok.", chart_legend:"● tamam  ○ onaysız",
     add_next_week_btn:"＋ Gelecek haftayı ekle", next_week_exists:"Gelecek hafta zaten eklendi.", confirm_add_week_early:"{0} haftası tüm antrenmanlara eklensin mi? İşaretler sıfırlanır.",
@@ -2496,6 +2515,7 @@ var TRANSLATIONS = {
     settings_title:"Ustawienia", settings_theme:"Motyw", theme_dark:"🌙 Ciemny", theme_light:"☀️ Jasny",
     settings_language:"Język",
     settings_warmup_min:"Czas rozgrzewki (minuty)",
+    export_title:"Eksportuj dane", export_note:"Cała historia, wszystkie treningi i ćwiczenia, w pliku Excel .xlsx gotowym do analizy przez AI.", export_btn:"Eksportuj", export_done:"Plik utworzony ✓",
     settings_weeks:"Zarządzanie tygodniami", weeks_auto:"🔄 Automatyczne", weeks_manual:"✋ Ręczne",
     chart_btn_title:"Zobacz postęp obciążeń", chart_title:"Postęp: {0}", chart_none:"Brak jeszcze kompletnego tygodnia (wszystkie serie zaznaczone) dla tego ćwiczenia.", chart_legend:"● wykonana  ○ niezatwierdzona",
     add_next_week_btn:"＋ Dodaj następny tydzień", next_week_exists:"Następny tydzień został już dodany.", confirm_add_week_early:"Dodać tydzień od {0} do wszystkich treningów? Zaznaczenia zostaną wyzerowane.",
@@ -2567,6 +2587,7 @@ var TRANSLATIONS = {
     settings_title:"الإعدادات", settings_theme:"المظهر", theme_dark:"🌙 داكن", theme_light:"☀️ فاتح",
     settings_language:"اللغة",
     settings_warmup_min:"مدة الإحماء (بالدقائق)",
+    export_title:"تصدير البيانات", export_note:"كامل السجل وكل الحصص والتمارين في ملف Excel .xlsx جاهز لتحليل الذكاء الاصطناعي.", export_btn:"تصدير", export_done:"تم إنشاء الملف ✓",
     settings_weeks:"إدارة الأسابيع", weeks_auto:"🔄 تلقائي", weeks_manual:"✋ يدوي",
     chart_btn_title:"عرض تطور الأوزان", chart_title:"التطور: {0}", chart_none:"لا يوجد بعد أسبوع مكتمل (كل المجموعات مؤشَّر عليها) لهذا التمرين.", chart_legend:"● مُنجزة  ○ غير مؤكدة",
     add_next_week_btn:"＋ إضافة الأسبوع التالي", next_week_exists:"تمت إضافة الأسبوع التالي بالفعل.", confirm_add_week_early:"إضافة أسبوع {0} إلى كل التمارين؟ ستُعاد العلامات إلى الصفر.",
@@ -2639,6 +2660,7 @@ var TRANSLATIONS = {
     section_general:"General", section_colors:"Colors", section_appearance:"Appearance", preview_label:"Preview",
     settings_language:"Language",
     settings_warmup_min:"Warm-up duration (minutes)",
+    export_title:"Export data", export_note:"Full history, all sessions and exercises, as an Excel .xlsx file ready for AI analysis.", export_btn:"Export", export_done:"File created ✓",
     settings_weeks:"Week management", weeks_auto:"🔄 Automatic", weeks_manual:"✋ Manual",
     chart_btn_title:"See weight progress", chart_title:"Progress: {0}", chart_none:"No complete week yet (all sets checked) for this exercise.", chart_legend:"● done  ○ not validated",
     add_next_week_btn:"＋ Add next week", next_week_exists:"Next week has already been added.", confirm_add_week_early:"Add the week of {0} to all workouts? Checkmarks will be reset.",
@@ -2713,6 +2735,7 @@ var TRANSLATIONS = {
     settings_title:"सेटिंग्स", settings_theme:"थीम", theme_dark:"🌙 डार्क", theme_light:"☀️ लाइट",
     settings_language:"भाषा",
     settings_warmup_min:"वार्म-अप अवधि (मिनट)",
+    export_title:"डेटा निर्यात करें", export_note:"पूरा इतिहास, सभी सत्र और व्यायाम, AI विश्लेषण के लिए तैयार Excel .xlsx फ़ाइल में।", export_btn:"निर्यात", export_done:"फ़ाइल बन गई ✓",
     settings_weeks:"सप्ताह प्रबंधन", weeks_auto:"🔄 स्वचालित", weeks_manual:"✋ मैन्युअल",
     chart_btn_title:"वज़न की प्रगति देखें", chart_title:"प्रगति: {0}", chart_none:"इस अभ्यास के लिए अभी कोई पूर्ण सप्ताह (सभी सेट चिह्नित) नहीं है।", chart_legend:"● पूर्ण  ○ अपुष्ट",
     add_next_week_btn:"＋ अगला सप्ताह जोड़ें", next_week_exists:"अगला सप्ताह पहले ही जोड़ा जा चुका है।", confirm_add_week_early:"{0} वाला सप्ताह सभी सत्रों में जोड़ें? टिक रीसेट हो जाएँगे।",
@@ -2784,6 +2807,7 @@ var TRANSLATIONS = {
     settings_title:"Pengaturan", settings_theme:"Tema", theme_dark:"🌙 Gelap", theme_light:"☀️ Terang",
     settings_language:"Bahasa",
     settings_warmup_min:"Durasi pemanasan (menit)",
+    export_title:"Ekspor data", export_note:"Seluruh riwayat, semua sesi dan latihan, dalam berkas Excel .xlsx siap dianalisis AI.", export_btn:"Ekspor", export_done:"Berkas dibuat ✓",
     settings_weeks:"Pengelolaan minggu", weeks_auto:"🔄 Otomatis", weeks_manual:"✋ Manual",
     chart_btn_title:"Lihat perkembangan beban", chart_title:"Perkembangan: {0}", chart_none:"Belum ada minggu lengkap (semua set dicentang) untuk latihan ini.", chart_legend:"● selesai  ○ belum divalidasi",
     add_next_week_btn:"＋ Tambah minggu berikutnya", next_week_exists:"Minggu berikutnya sudah ditambahkan.", confirm_add_week_early:"Tambahkan minggu {0} ke semua latihan? Centang akan direset.",
@@ -5223,6 +5247,9 @@ function openExoChart(ei){
   if(!exo) return;
   var good = chartCollect(exo), bw = !!good.bw;
   document.getElementById("chartTitle").textContent = tf("chart_title", exo.name);
+  document.getElementById("cheTitle").textContent = t("export_title");
+  document.getElementById("cheNote").textContent = t("export_note");
+  document.getElementById("chartExport").textContent = t("export_btn");
   chartModal.classList.add("open"); // ouvert AVANT de dessiner : on mesure la largeur disponible
   var wrap = document.getElementById("chartSvgWrap");
   if(!good.length){
@@ -5320,6 +5347,240 @@ function openExoChart(ei){
 }
 document.getElementById("chartClose").addEventListener("click", function(){ chartModal.classList.remove("open"); markModalClosed(); });
 chartModal.addEventListener("click", function(e){ if(e.target === chartModal){ chartModal.classList.remove("open"); markModalClosed(); } });
+
+// ===== Export Excel (.xlsx) : TOUS les exercices de TOUTES les séances, depuis le début =====
+// Pensé pour être lu par une IA : feuille « Lisez-moi » (contexte + définitions), feuille « Données » (une ligne par série),
+// feuille « Synthèse » (une ligne par exercice et par semaine, séries validées uniquement).
+// Fichier généré sans bibliothèque (zip non compressé + XML), donc 100 % hors ligne.
+// Français si l'appli est en français, anglais pour toutes les autres langues.
+var XL_TXT = {
+  fr:{
+    sheets:["Lisez-moi","Données","Synthèse"], yes:"Oui", no:"Non",
+    data:["Séance","Jour","Exercice","Année","Semaine","Début de semaine","Série","Charge (kg)","Répétitions","Volume (kg×rép.)","Repos (sec)","Validée","Début séance","Fin séance","Durée séance (min)","Exercice archivé"],
+    sum:["Séance","Exercice","Année","Semaine","Début de semaine","Séries validées","Séries total","Charge max (kg)","Répétitions à la charge max","Répétitions totales","Volume total (kg×rép.)","Semaine complète"],
+    readme:function(d, nRows, nWeeks){ return [
+      "OVERBOLT | NO BS — export complet des données d'entraînement (musculation).",
+      "Date d'export : " + d + ". Historique complet, depuis le début, de toutes les séances et de tous les exercices (" + nRows + " séries, " + nWeeks + " semaines-exercices).",
+      "",
+      "OBJECTIF : analyser ces données pour faire progresser l'athlète (évolution des charges et des répétitions, volume, régularité, plateaux, points faibles, recommandations de progression).",
+      "",
+      "FEUILLES",
+      "- Données : le détail brut, une ligne par série.",
+      "- Synthèse : une ligne par exercice et par semaine, calculée uniquement sur les séries validées (effectuées).",
+      "",
+      "COLONNES DE LA FEUILLE « Données »",
+      "- Séance : séance du programme (Séance 1, 2, 3…), chaque séance a ses propres exercices. Jour : jour de la semaine prévu pour cette séance.",
+      "- Exercice : nom de l'exercice à l'époque de la série. Année + Semaine : semaine ISO (début le lundi). Début de semaine : date du lundi (AAAA-MM-JJ).",
+      "- Série : numéro de la série dans la semaine (1, 2, 3…). Charge (kg) et Répétitions : valeurs saisies. Volume = charge × répétitions.",
+      "- Repos (sec) : temps de repos prévu après la série. Validée : Oui = série effectuée et cochée.",
+      "- Début séance / Fin séance / Durée séance (min) : horaires de la séance entière (renseignés quand le chrono de séance a été utilisé).",
+      "- Exercice archivé : Oui = exercice retiré du programme actuel, historique conservé.",
+      "",
+      "RÈGLES DE LECTURE IMPORTANTES",
+      "- Validée = Non : valeur pré-remplie (copie de la semaine précédente ou prévue), NON effectuée. Ne pas s'en servir pour mesurer la performance. La feuille Synthèse les exclut déjà.",
+      "- Charge (kg) vide : exercice au poids du corps (ex. Dips PDC). Analyser alors uniquement les répétitions ; le volume est vide.",
+      "- Exercice dégressif : plusieurs charges différentes dans la même semaine (ex. 70, 70, 70, 70, 55, 40 kg). Les séries sont dans l'ordre 1, 2, 3… Ne pas considérer la baisse de charge comme une régression.",
+      "- Le nombre de séries peut changer d'une semaine à l'autre et d'une séance à l'autre. Une semaine peut manquer (pas d'entraînement).",
+      "- Un même exercice peut figurer dans plusieurs séances (ex. Mollet assis) avec des charges différentes : comparer d'abord au sein de la même séance.",
+      "- Un exercice remplacé garde, dans l'historique, son nom de l'époque.",
+      "- Synthèse : « Semaine complète » = Oui si toutes les séries de la semaine sont validées. Charge max et Répétitions à la charge max sont calculées sur les séries validées.",
+      "- Unités : kilogrammes, secondes, minutes."
+    ]; }
+  },
+  en:{
+    sheets:["Read me","Data","Weekly summary"], yes:"Yes", no:"No",
+    data:["Session","Day","Exercise","Year","Week","Week start","Set","Weight (kg)","Reps","Volume (kg×reps)","Rest (sec)","Validated","Session start","Session end","Session duration (min)","Archived exercise"],
+    sum:["Session","Exercise","Year","Week","Week start","Validated sets","Total sets","Max weight (kg)","Reps at max weight","Total reps","Total volume (kg×reps)","Complete week"],
+    readme:function(d, nRows, nWeeks){ return [
+      "OVERBOLT | NO BS — full export of strength-training data.",
+      "Export date: " + d + ". Complete history since the beginning, all sessions and all exercises (" + nRows + " sets, " + nWeeks + " exercise-weeks).",
+      "",
+      "GOAL: analyse this data to help the athlete progress (weight and rep progression, volume, consistency, plateaus, weak points, progression recommendations).",
+      "",
+      "SHEETS",
+      "- Data: raw detail, one row per set.",
+      "- Weekly summary: one row per exercise and per week, computed only from validated (performed) sets.",
+      "",
+      "COLUMNS OF THE « Data » SHEET",
+      "- Session: session of the programme (Session 1, 2, 3…), each session has its own exercises. Day: weekday planned for that session.",
+      "- Exercise: exercise name at the time of the set. Year + Week: ISO week (starts on Monday). Week start: date of the Monday (YYYY-MM-DD).",
+      "- Set: set number within the week (1, 2, 3…). Weight (kg) and Reps: entered values. Volume = weight × reps.",
+      "- Rest (sec): planned rest after the set. Validated: Yes = set performed and ticked.",
+      "- Session start / Session end / Session duration (min): times of the whole session (filled when the session timer was used).",
+      "- Archived exercise: Yes = exercise removed from the current programme, history kept.",
+      "",
+      "IMPORTANT READING RULES",
+      "- Validated = No: pre-filled value (copy of the previous week or planned), NOT performed. Do not use it to measure performance. The summary sheet already excludes them.",
+      "- Empty Weight (kg): bodyweight exercise (e.g. Dips). Analyse reps only; volume is empty.",
+      "- Drop-set exercise: several different weights in the same week (e.g. 70, 70, 70, 70, 55, 40 kg). Sets are in order 1, 2, 3… Do not treat the weight drop as a regression.",
+      "- The number of sets can change from one week to another and from one session to another. A week can be missing (no training).",
+      "- The same exercise can appear in several sessions (e.g. seated calf raise) with different weights: compare within the same session first.",
+      "- A replaced exercise keeps its name at the time in the history.",
+      "- Summary: « Complete week » = Yes when all sets of the week are validated. Max weight and Reps at max weight use validated sets only.",
+      "- Units: kilograms, seconds, minutes."
+    ]; }
+  }
+};
+function xlIsoYear(dateStr){
+  var d = new Date(dateStr); d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + 3 - ((d.getDay()+6)%7));
+  return d.getFullYear();
+}
+function xlP2(n){ return (n < 10 ? "0" : "") + n; }
+function xlDateTime(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  return d.getFullYear() + "-" + xlP2(d.getMonth()+1) + "-" + xlP2(d.getDate()) + " " + xlP2(d.getHours()) + ":" + xlP2(d.getMinutes());
+}
+function xlNum(v){ var n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; }
+function xlRound(v){ return Math.round(v * 100) / 100; }
+// une ligne par série (feuille Données) + une ligne par exercice et par semaine (feuille Synthèse)
+function xlCollect(yes, no){
+  var rows = [], sum = [];
+  (state.dayOrder || Object.keys(state.days)).forEach(function(dn){
+    var day = state.days[dn];
+    if(!day) return;
+    var list = (day.exercises || []).map(function(e){ return {e:e, arch:false}; })
+      .concat((day.archivedExercises || []).map(function(e){ return {e:e, arch:true}; }));
+    list.forEach(function(it){
+      (day.weeks || []).forEach(function(week){
+        var row = getWeekRow(week, it.e.id);
+        if(!row || !row.series || !row.series.length) return;
+        var sess = week.session || {}, name = row.nameAtTime || it.e.name;
+        var yr = xlIsoYear(week.startDate), wk = isoWeekNumber(week.startDate);
+        var dur = "";
+        if(sess.startAt && sess.endAt){ var ms = new Date(sess.endAt) - new Date(sess.startAt); if(ms > 0) dur = Math.round(ms / 60000); }
+        var valid = 0, maxC = null, totReps = 0, vol = 0, hasC = false;
+        row.series.forEach(function(x, j){
+          var c = xlNum(x.charge), r = xlNum(x.reps);
+          rows.push([dn, day.subtitle || "", name, yr, wk, week.startDate || "", j + 1, c === null ? "" : c, r === null ? "" : r,
+            (c !== null && r !== null) ? xlRound(c * r) : "", (typeof x.rest === "number" ? x.rest : ""), x.validated ? yes : no,
+            xlDateTime(sess.startAt), xlDateTime(sess.endAt), dur, it.arch ? yes : no]);
+          if(x.validated && r !== null){
+            valid++; totReps += r;
+            if(c !== null){ hasC = true; vol += c * r; if(maxC === null || c > maxC) maxC = c; }
+          }
+        });
+        if(valid){
+          var repsMax = "";
+          if(hasC){ var best = null; row.series.forEach(function(x){ var c = xlNum(x.charge), r = xlNum(x.reps); if(x.validated && r !== null && c === maxC && (best === null || r > best)) best = r; }); repsMax = best === null ? "" : best; }
+          sum.push([dn, name, yr, wk, week.startDate || "", valid, row.series.length, hasC ? maxC : "", repsMax, totReps, hasC ? xlRound(vol) : "", valid === row.series.length ? yes : no]);
+        }
+      });
+    });
+  });
+  return {rows:rows, sum:sum};
+}
+function xlEsc(v){
+  return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function xlCol(i){ return String.fromCharCode(65 + i); }
+function xlSheetXml(head, rows, widths, filter){
+  var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  x += '<sheetViews><sheetView workbookViewId="0">' + (filter ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : '') + '</sheetView></sheetViews><cols>';
+  widths.forEach(function(w, i){ x += '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; });
+  x += '</cols><sheetData>';
+  function rowXml(vals, n, bold){
+    var r = '<row r="'+n+'">';
+    vals.forEach(function(v, i){
+      if(v === "" || v === null || v === undefined) return;
+      var ref = xlCol(i) + n, st = bold ? ' s="1"' : "";
+      if(typeof v === "number" && isFinite(v)) r += '<c r="'+ref+'"'+st+'><v>'+v+'</v></c>';
+      else r += '<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+xlEsc(v)+'</t></is></c>';
+    });
+    return r + '</row>';
+  }
+  x += rowXml(head, 1, true);
+  rows.forEach(function(r, i){ x += rowXml(r, i + 2, false); });
+  x += '</sheetData>' + (filter ? '<autoFilter ref="A1:' + xlCol(head.length - 1) + (rows.length + 1) + '"/>' : '') + '</worksheet>';
+  return x;
+}
+var XL_CRC = null;
+function xlCrc32(b){
+  if(!XL_CRC){ XL_CRC = []; for(var n = 0; n < 256; n++){ var c = n; for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); XL_CRC[n] = c >>> 0; } }
+  var crc = 0xFFFFFFFF;
+  for(var i = 0; i < b.length; i++) crc = XL_CRC[(crc ^ b[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+// zip : compression « deflate » du navigateur (CompressionStream) ; à défaut, zip « stocké » (sans compression)
+function xlDeflate(bytes){
+  var cs = new CompressionStream("deflate-raw");
+  var w = cs.writable.getWriter(); w.write(bytes); w.close();
+  return new Response(cs.readable).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+}
+function xlZip(files){
+  var enc = new TextEncoder(), now = new Date();
+  var dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  var dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  var canZ = typeof CompressionStream !== "undefined";
+  return Promise.all(files.map(function(f){
+    var raw = enc.encode(f.data);
+    if(!canZ) return {name:f.name, raw:raw, comp:raw, method:0};
+    return xlDeflate(raw).then(function(c){ return {name:f.name, raw:raw, comp:c, method:8}; });
+  })).then(function(items){
+    var chunks = [], central = [], offset = 0;
+    items.forEach(function(it){
+      var nm = enc.encode(it.name), crc = xlCrc32(it.raw), usize = it.raw.length, csize = it.comp.length;
+      var lh = new Uint8Array(30 + nm.length), v = new DataView(lh.buffer);
+      v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(8, it.method, true);
+      v.setUint16(10, dosTime, true); v.setUint16(12, dosDate, true); v.setUint32(14, crc, true);
+      v.setUint32(18, csize, true); v.setUint32(22, usize, true); v.setUint16(26, nm.length, true); v.setUint16(28, 0, true);
+      lh.set(nm, 30);
+      var ch = new Uint8Array(46 + nm.length), w = new DataView(ch.buffer);
+      w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(10, it.method, true);
+      w.setUint16(12, dosTime, true); w.setUint16(14, dosDate, true); w.setUint32(16, crc, true);
+      w.setUint32(20, csize, true); w.setUint32(24, usize, true); w.setUint16(28, nm.length, true);
+      w.setUint32(42, offset, true); ch.set(nm, 46);
+      chunks.push(lh, it.comp); central.push(ch); offset += lh.length + csize;
+    });
+    var cs2 = 0; central.forEach(function(c){ cs2 += c.length; });
+    var end = new Uint8Array(22), e = new DataView(end.buffer);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, items.length, true); e.setUint16(10, items.length, true);
+    e.setUint32(12, cs2, true); e.setUint32(16, offset, true);
+    return new Blob(chunks.concat(central, [end]), {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  });
+}
+function xlBuildBlob(){
+  var lang = (state.settings && state.settings.language) || "fr";
+  var tx = lang === "fr" ? XL_TXT.fr : XL_TXT.en;
+  var col = xlCollect(tx.yes, tx.no), n = new Date();
+  var weeks = col.sum.length;
+  var readme = tx.readme(n.getFullYear() + "-" + xlP2(n.getMonth()+1) + "-" + xlP2(n.getDate()), col.rows.length, weeks);
+  var hdr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var sheetsXml = "", rels = "", over = "";
+  tx.sheets.forEach(function(nm, i){
+    sheetsXml += '<sheet name="'+xlEsc(nm)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';
+    rels += '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';
+    over += '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+  });
+  rels += '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+  var files = [
+    {name:"[Content_Types].xml", data: hdr + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + over + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:"_rels/.rels", data: hdr + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml", data: hdr + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheetsXml + '</sheets></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels", data: hdr + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels + '</Relationships>'},
+    {name:"xl/styles.xml", data: hdr + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+    {name:"xl/worksheets/sheet1.xml", data: xlSheetXml([readme[0]], readme.slice(1).map(function(l){ return [l]; }), [150], false)},
+    {name:"xl/worksheets/sheet2.xml", data: xlSheetXml(tx.data, col.rows, [12,11,34,7,9,17,7,12,12,16,11,10,17,17,18,16], true)},
+    {name:"xl/worksheets/sheet3.xml", data: xlSheetXml(tx.sum, col.sum, [12,34,7,9,17,14,12,15,22,18,22,16], true)}
+  ];
+  return xlZip(files).then(function(blob){ return {blob:blob, count:col.rows.length}; });
+}
+var chartExportBtn = document.getElementById("chartExport");
+chartExportBtn.addEventListener("click", function(){
+  var p;
+  try{ p = xlBuildBlob(); }catch(err){ chartExportBtn.textContent = "⚠ " + err.message; return; }
+  p.then(function(res){
+    var n = new Date();
+    var a = document.createElement("a"), url = URL.createObjectURL(res.blob);
+    a.href = url; a.download = "OVERBOLT_export_" + n.getFullYear() + "-" + xlP2(n.getMonth()+1) + "-" + xlP2(n.getDate()) + ".xlsx";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    chartExportBtn.textContent = t("export_done");
+    setTimeout(function(){ chartExportBtn.textContent = t("export_btn"); }, 2200);
+  }).catch(function(err){ chartExportBtn.textContent = "⚠ " + err.message; });
+});
 
 document.getElementById("epmClose").addEventListener("click", function(){ exoPickerModal.classList.remove("open"); markModalClosed(); });
 exoPickerModal.addEventListener("click", function(e){ if(e.target === exoPickerModal){ exoPickerModal.classList.remove("open"); markModalClosed(); } });
