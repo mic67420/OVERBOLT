@@ -15,7 +15,7 @@
   Reproduction, distribution ou revente de ce fichier, en tout ou partie,
   interdites sans autorisation écrite préalable de l'auteur.
 -->
-<title>OVERBOLT | NO BS v3.75</title>
+<title>OVERBOLT | NO BS v3.76</title>
 <style>
 :root{
   --bg-0:#05070a;
@@ -311,8 +311,9 @@ html[data-theme="dark"] :is(.day-pill,.day-add,.day-remove,.view-tab,.banner,.ex
 .ch-box{border:1px solid var(--ink-base);border-radius:12px;background:var(--bg-0);color:var(--ink-base);padding:10px 8px 8px;}
 #chartSvgWrap{display:flex;align-items:flex-start;}
 .ch-box svg{display:block;flex:0 0 auto;max-width:none;}
-.ch-scroll{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;}
+.ch-scroll{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;}
 .ch-scroll::-webkit-scrollbar{display:none;}
+.ch-scroll svg{pointer-events:none;}
 .ch-grid{stroke:var(--ink-base);stroke-opacity:.18;stroke-width:1;}
 .ch-axis{stroke:var(--ink-base);stroke-width:1;}
 .ch-vgrid{stroke-opacity:.3;}
@@ -910,7 +911,7 @@ html.licensed #licenseGate{ display:none !important; }
 
 <header id="mainHeader">
   <div class="title-row">
-    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.75</span></h1>
+    <h1>OVERBOLT | <span class="no-bs">NO BS</span><span class="ver" id="verTag">v3.76</span></h1>
     <div class="head-btns">
       <div class="menu-wrap">
         <button id="menuBtn" class="btn-icon" data-i18n-title="menu_title" title="Menu">⋮</button>
@@ -5224,44 +5225,90 @@ function openExoChart(ei){
     return;
   }
   // L'axe vertical (graduations) reste fixe à gauche ; seules les semaines défilent horizontalement.
-  // Départ : semaines récentes à droite, on fait défiler vers la gauche pour l'historique.
-  var H = 282, L = 38, RP = 8, MINPT = 9;
+  // Départ : semaines récentes à droite. Zoom / dézoom horizontal à deux doigts (pincer).
+  // Les noms de semaine et la taille des points s'adaptent au niveau de zoom.
+  var H = 296, L = 38, RP = 8, MINPT = 9;
   var T1 = 26, H1 = 120, T2 = 186, H2 = 70;
   var nk = good.length, nmax = 1;
   good.forEach(function(q){ if(q.items.length > nmax) nmax = q.items.length; });
   var availW = Math.max(120, (wrap.clientWidth || 320) - L - RP);
-  var colW = Math.max(availW / nk, nmax * MINPT + 6, 30), PW = colW * nk, SW = PW + RP;
+  var defW = Math.max(availW / nk, nmax * MINPT + 6, 30);      // zoom de départ
+  var minW = Math.min(defW, availW / nk);                       // dézoom max : tout tient à l'écran
+  var maxW = Math.max(defW, nmax * 40 + 10);            // zoom max
   var allR = [], allK = [];
   good.forEach(function(q){ q.items.forEach(function(x){ allR.push(x.r); allK.push(x.c); }); });
   var YR = chartScale(allR, T1, H1), YK = chartScale(allK, T2, H2);
   var tR = chartTicks(allR, YR), tK = chartTicks(allK, YK);
-  var pts = [];
-  good.forEach(function(q, k){
-    q.items.forEach(function(x, j){ pts.push({x: colW * k + colW * (j + 0.5) / q.items.length, r:x.r, c:x.c}); });
-  });
   // axe fixe (gauche)
   var ga = '<svg width="'+L+'" height="'+H+'" viewBox="0 0 '+L+' '+H+'" aria-hidden="true">';
   ga += '<text class="ch-txt ch-reps" x="4" y="14">'+t("unit_reps")+'</text><text class="ch-txt ch-kg" x="4" y="'+(T2-9)+'">'+t("unit_kg")+'</text>';
   tR.concat(tK).forEach(function(q){ if(q.label) ga += '<text class="ch-txt" x="'+(L-5)+'" y="'+(q.y+3)+'" text-anchor="end" style="font-weight:700">'+chartFmt(q.v)+'</text>'; });
   ga += '<line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T1+'" y2="'+(T1+H1)+'"/><line class="ch-axis" x1="'+(L-0.5)+'" x2="'+(L-0.5)+'" y1="'+T2+'" y2="'+(T2+H2)+'"/></svg>';
-  // zone qui défile
-  var g = '<svg width="'+SW+'" height="'+H+'" viewBox="0 0 '+SW+' '+H+'" role="img">';
-  for(var k = 0; k <= nk; k++){ g += '<line class="ch-grid ch-vgrid" x1="'+(colW * k)+'" x2="'+(colW * k)+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
-  tR.forEach(function(q){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+q.y+'" y2="'+q.y+'"/>'; });
-  tK.forEach(function(q){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+q.y+'" y2="'+q.y+'"/>'; });
-  g += '<line class="ch-axis" x1="0" x2="'+PW+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
-  g += '<polyline class="ch-line ch-line-r" points="'+pts.map(function(p){ return p.x+","+YR(p.r); }).join(" ")+'"/>';
-  g += '<polyline class="ch-line ch-line-k" points="'+pts.map(function(p){ return p.x+","+YK(p.c); }).join(" ")+'"/>';
-  pts.forEach(function(p){
-    g += '<circle class="ch-pt ch-pt-r" cx="'+p.x+'" cy="'+YR(p.r)+'" r="3.6"/><circle class="ch-pt ch-pt-k" cx="'+p.x+'" cy="'+YK(p.c)+'" r="3"/>';
-  });
-  // nom de chaque semaine affichée, centré sous sa colonne
-  good.forEach(function(q, k){
-    g += '<text class="ch-txt" x="'+(colW * (k + 0.5))+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+t("week_prefix")+isoWeekNumber(q.week.startDate)+'</text>';
-  });
-  wrap.innerHTML = ga + '<div class="ch-scroll" id="chScroll">' + g + '</svg></div>';
-  var sc = document.getElementById("chScroll");
+  wrap.innerHTML = ga + '<div class="ch-scroll" id="chScroll"></div>';
+  var sc = document.getElementById("chScroll"), colW = defW;
+  function clampW(w){ return Math.max(minW, Math.min(maxW, w)); }
+  function plot(){
+    var PW = colW * nk, SW = PW + RP;
+    var vert = colW < 34;                                       // nom de semaine écrit à la verticale quand la colonne est étroite
+    var lstep = vert ? Math.max(1, Math.ceil(13 / colW)) : 1;   // un nom sur N quand c'est très serré
+    var gstep = colW >= 6 ? 1 : Math.ceil(6 / colW);
+    var ps = colW / nmax, rr = Math.max(1.3, Math.min(3.6, ps / 2.4)), rk = rr * 0.85;
+    var g = '<svg width="'+SW+'" height="'+H+'" viewBox="0 0 '+SW+' '+H+'" role="img">';
+    for(var k = 0; k <= nk; k++){ if((nk - k) % gstep === 0 || k === 0) g += '<line class="ch-grid ch-vgrid" x1="'+(colW * k)+'" x2="'+(colW * k)+'" y1="'+T1+'" y2="'+(T2+H2)+'"/>'; }
+    tR.concat(tK).forEach(function(q){ g += '<line class="ch-grid" x1="0" x2="'+PW+'" y1="'+q.y+'" y2="'+q.y+'"/>'; });
+    g += '<line class="ch-axis" x1="0" x2="'+PW+'" y1="'+(T2+H2)+'" y2="'+(T2+H2)+'"/>';
+    var pr = [], pk = [];
+    good.forEach(function(q, k){
+      q.items.forEach(function(x, j){
+        var px = colW * k + colW * (j + 0.5) / q.items.length;
+        pr.push({x:px, y:YR(x.r)}); pk.push({x:px, y:YK(x.c)});
+      });
+    });
+    g += '<polyline class="ch-line ch-line-r" points="'+pr.map(function(p){ return p.x+","+p.y; }).join(" ")+'"/>';
+    g += '<polyline class="ch-line ch-line-k" points="'+pk.map(function(p){ return p.x+","+p.y; }).join(" ")+'"/>';
+    pr.forEach(function(p, i){
+      g += '<circle class="ch-pt ch-pt-r" cx="'+p.x+'" cy="'+p.y+'" r="'+rr+'"/><circle class="ch-pt ch-pt-k" cx="'+pk[i].x+'" cy="'+pk[i].y+'" r="'+rk+'"/>';
+    });
+    good.forEach(function(q, k){
+      if((nk - 1 - k) % lstep !== 0) return;
+      var lab = t("week_prefix") + isoWeekNumber(q.week.startDate), cx = colW * (k + 0.5);
+      if(vert) g += '<text class="ch-txt" transform="translate('+(cx + 3.5)+' '+(T2+H2+6)+') rotate(-90)" text-anchor="end">'+lab+'</text>';
+      else g += '<text class="ch-txt" x="'+cx+'" y="'+(T2+H2+14)+'" text-anchor="middle">'+lab+'</text>';
+    });
+    sc.innerHTML = g + '</svg>';
+  }
+  plot();
   sc.scrollLeft = sc.scrollWidth;
+  // zoom à deux doigts : le point situé entre les doigts reste sous les doigts
+  var pin = null;
+  function dist(e){ var a = e.touches[0], b = e.touches[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1; }
+  function midX(e){ return (e.touches[0].clientX + e.touches[1].clientX) / 2 - sc.getBoundingClientRect().left; }
+  function applyZoom(nw, mx, anchorWeek){
+    colW = clampW(nw); plot();
+    sc.scrollLeft = anchorWeek * colW - mx;
+  }
+  sc.addEventListener("touchstart", function(e){
+    if(e.touches.length === 2){
+      var mx = midX(e);
+      pin = {d:dist(e), w:colW, a:(sc.scrollLeft + mx) / colW};
+      e.preventDefault();
+    } else pin = null;
+  }, {passive:false});
+  sc.addEventListener("touchmove", function(e){
+    if(!pin || e.touches.length !== 2) return;
+    e.preventDefault();
+    applyZoom(pin.w * dist(e) / pin.d, midX(e), pin.a);
+  }, {passive:false});
+  function endPin(e){ if(e.touches.length < 2) pin = null; }
+  sc.addEventListener("touchend", endPin);
+  sc.addEventListener("touchcancel", endPin);
+  // ordinateur : Ctrl + molette
+  sc.addEventListener("wheel", function(e){
+    if(!e.ctrlKey) return;
+    e.preventDefault();
+    var mx = e.clientX - sc.getBoundingClientRect().left, a = (sc.scrollLeft + mx) / colW;
+    applyZoom(colW * (e.deltaY < 0 ? 1.15 : 1 / 1.15), mx, a);
+  }, {passive:false});
 }
 document.getElementById("chartClose").addEventListener("click", function(){ chartModal.classList.remove("open"); markModalClosed(); });
 chartModal.addEventListener("click", function(e){ if(e.target === chartModal){ chartModal.classList.remove("open"); markModalClosed(); } });
